@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import '../bindings/home_binding.dart';
+import '../bindings/counter_binding.dart';
 import '../pages/detail_page.dart';
 import '../pages/home_page.dart';
 import '../pages/profile_page.dart';
@@ -12,22 +12,22 @@ class AppPages {
     GetPage(
       name: AppRoutes.HOME,
       page: () => const HomePage(),
-      binding: HomeBinding(),
+      binding: CounterBinding(),
     ),
     GetPage(
       name: AppRoutes.DETAIL,
       page: () => const DetailPage(),
-      binding: HomeBinding(), // Reuse the same binding for this example
+      binding: CounterBinding(), // Reuse the same binding for this example
     ),
     GetPage(
       name: AppRoutes.PROFILE,
       page: () => const ProfilePage(),
-      binding: HomeBinding(), // Reuse the same binding for this example
+      binding: CounterBinding(), // Reuse the same binding for this example
     ),
     GetPage(
       name: AppRoutes.SETTINGS,
       page: () => const SettingsPage(),
-      binding: HomeBinding(), // Reuse the same binding for this example
+      binding: CounterBinding(), // Reuse the same binding for this example
     ),
   ];
 }
