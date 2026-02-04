@@ -29,9 +29,9 @@ class NavigationService {
     }
   }
 
-  // Navigate to home
-  static Future<void> goToHome() async {
-    await Get.offAllNamed(AppRoutes.HOME);
+  // Navigate to login
+  static Future<void> goToLogin() async {
+    await Get.offAllNamed(AppRoutes.LOGIN);
   }
 
   // Check if a route exists
