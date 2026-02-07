@@ -16,6 +16,7 @@ class BottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      height: 104.h,
       decoration: BoxDecoration(
         color: AppColors.white,
         boxShadow: [
@@ -44,8 +45,8 @@ class BottomNavBar extends StatelessWidget {
           items: [
             _buildNavItem(
               icon: Icons.home_outlined,
-              activeIcon: Icons.home_rounded,
-              label: 'Home',
+              activeIcon: Icons.dashboard,
+              label: 'Dashboard',
               index: 0,
             ),
             _buildNavItem(
