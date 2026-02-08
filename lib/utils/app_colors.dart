@@ -46,6 +46,9 @@ class AppColors {
 
   // ==================== NEUTRAL COLORS ====================
 
+  /// Dark Navy (premium app bar / header backgrounds)
+  static const Color darkNavy = Color(0xFF1B2838);
+
   /// Dark colors
   static const Color dark = Color(0xFF1C1C1E);
   static const Color dark700 = Color(0xFF2C2C2E);

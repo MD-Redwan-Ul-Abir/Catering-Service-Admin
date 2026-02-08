@@ -76,7 +76,7 @@ class SubAdminsScreen extends StatelessWidget {
                       trailing: PopupMenuButton<String>(
                         onSelected: (String result) {
                           if (result == 'edit') {
-                            Get.snackbar('Edit', 'Edit sub admin ${index + 1}');
+                            Get.toNamed(AppRoutes.EDIT_SUB_ADMIN, arguments: index);
                           } else if (result == 'deactivate') {
                             _showDeactivateDialog(index);
                           } else if (result == 'delete') {

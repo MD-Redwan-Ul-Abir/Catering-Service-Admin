@@ -22,4 +22,8 @@ abstract class AppRoutes {
   static const MY_PROFILE = '/my-profile';
   static const BUSINESS_PROFILE = '/business-profile';
   static const CHANGE_PASSWORD = '/change-password';
+  static const NOTIFICATIONS = '/notifications';
+  static const ANALYTICS = '/analytics';
+  static const NOTIFICATION_SETTINGS = '/notification-settings';
+  static const EDIT_SUB_ADMIN = '/edit-sub-admin';
 }

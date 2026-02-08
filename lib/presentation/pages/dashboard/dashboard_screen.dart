@@ -5,8 +5,36 @@ import '../../routes/app_routes.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final ScrollController _scrollController = ScrollController();
+  double _scrollOffset = 0;
+
+  /// How far (in pixels) the user scrolls before the app bar is fully green.
+  static const double _scrollThreshold = 30.0;
+
+  /// 0.0 = top (white), 1.0 = scrolled (green).
+  double get _progress => (_scrollOffset / _scrollThreshold).clamp(0.0, 1.0);
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(() {
+      setState(() => _scrollOffset = _scrollController.offset);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +46,7 @@ class DashboardScreen extends StatelessWidget {
           await Future.delayed(Duration(seconds: 1));
         },
         child: SingleChildScrollView(
+          controller: _scrollController,
           physics: AlwaysScrollableScrollPhysics(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,9 +69,20 @@ class DashboardScreen extends StatelessWidget {
   }
 
   PreferredSizeWidget _buildAppBar() {
+    final t = _progress;
+
+    // Interpolate colors from white → dark navy as user scrolls
+    final bgColor = Color.lerp(AppColors.white, AppColors.darkNavy, t)!;
+    final titleColor = Color.lerp(AppColors.textPrimary, AppColors.white, t)!;
+    final subtitleColor = Color.lerp(AppColors.grey600, AppColors.white.withValues(alpha: 0.7), t)!;
+    final iconColor = Color.lerp(AppColors.grey700, AppColors.white, t)!;
+    final iconBgColor = Color.lerp(AppColors.grey50, AppColors.white.withValues(alpha: 0.12), t)!;
+    final badgeBorderColor = Color.lerp(AppColors.white, AppColors.darkNavy, t)!;
+
     return AppBar(
-      backgroundColor: AppColors.white,
-      elevation: 0,
+      backgroundColor: bgColor,
+      elevation: t > 0.5 ? 2 : 0,
+      shadowColor: AppColors.darkNavy.withValues(alpha: 0.3),
       toolbarHeight: 70.h,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,14 +92,14 @@ class DashboardScreen extends StatelessWidget {
             style: AppTextStyle.titleLarge.copyWith(
               fontSize: 22.sp,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: titleColor,
             ),
           ),
           SizedBox(height: 2.h),
           Text(
             'Thursday, Feb 05, 2026',
             style: AppTextStyle.bodySmall.copyWith(
-              color: AppColors.grey600,
+              color: subtitleColor,
               fontSize: 12.sp,
             ),
           ),
@@ -69,13 +109,13 @@ class DashboardScreen extends StatelessWidget {
         Container(
           margin: EdgeInsets.only(right: 8.w),
           decoration: BoxDecoration(
-            color: AppColors.grey50,
+            color: iconBgColor,
             borderRadius: BorderRadius.circular(10.r),
           ),
           child: IconButton(
             icon: Icon(
               Icons.search_rounded,
-              color: AppColors.grey700,
+              color: iconColor,
               size: 22.sp,
             ),
             onPressed: () {},
@@ -87,16 +127,16 @@ class DashboardScreen extends StatelessWidget {
             Container(
               margin: EdgeInsets.only(right: 16.w),
               decoration: BoxDecoration(
-                color: AppColors.grey50,
+                color: iconBgColor,
                 borderRadius: BorderRadius.circular(10.r),
               ),
               child: IconButton(
                 icon: Icon(
                   Icons.notifications_outlined,
-                  color: AppColors.grey700,
+                  color: iconColor,
                   size: 22.sp,
                 ),
-                onPressed: () {},
+                onPressed: () => Get.toNamed(AppRoutes.NOTIFICATIONS),
               ),
             ),
             Positioned(
@@ -108,7 +148,7 @@ class DashboardScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.error,
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.white, width: 1.5),
+                  border: Border.all(color: badgeBorderColor, width: 1.5),
                 ),
               ),
             ),
@@ -577,44 +617,247 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
+  // ======================== RECENT ORDERS SECTION ========================
+
   Widget _buildRecentOrders() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Section Header
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Recent Orders',
-                style: AppTextStyle.titleLarge.copyWith(
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w600,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Recent Orders',
+                    style: AppTextStyle.titleLarge.copyWith(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    '5 orders today',
+                    style: AppTextStyle.caption.copyWith(
+                      color: AppColors.grey500,
+                      fontSize: 12.sp,
+                    ),
+                  ),
+                ],
+              ),
+              InkWell(
+                onTap: () => Get.toNamed(AppRoutes.ORDERS),
+                borderRadius: BorderRadius.circular(8.r),
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 8.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(
+                      color: AppColors.primary.withOpacity(0.2),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'View All',
+                        style: AppTextStyle.labelMedium.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 14.sp,
+                        color: AppColors.primary,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              TextButton(
-                onPressed: () => Get.toNamed(AppRoutes.ORDERS),
-                style: TextButton.styleFrom(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
+            ],
+          ),
+        ),
+        SizedBox(height: 16.h),
+
+        // Orders Card Container
+        Container(
+          margin: EdgeInsets.symmetric(horizontal: 20.w),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(16.r),
+            border: Border.all(color: AppColors.grey200, width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.shadow.withOpacity(0.04),
+                blurRadius: 12,
+                offset: Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              // Table Header
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: AppColors.grey50,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16.r),
+                    topRight: Radius.circular(16.r),
                   ),
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      'View All',
-                      style: AppTextStyle.bodySmall.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
+                    SizedBox(
+                      width: 56.w,
+                      child: Text(
+                        'Order',
+                        style: AppTextStyle.labelSmall.copyWith(
+                          color: AppColors.grey600,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11.sp,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ),
-                    SizedBox(width: 4.w),
-                    Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 14.sp,
-                      color: AppColors.primary,
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        'Customer',
+                        style: AppTextStyle.labelSmall.copyWith(
+                          color: AppColors.grey600,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11.sp,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    SizedBox(
+                      width: 70.w,
+                      child: Text(
+                        'Status',
+                        style: AppTextStyle.labelSmall.copyWith(
+                          color: AppColors.grey600,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11.sp,
+                          letterSpacing: 0.5,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    SizedBox(
+                      width: 54.w,
+                      child: Text(
+                        'Amount',
+                        style: AppTextStyle.labelSmall.copyWith(
+                          color: AppColors.grey600,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11.sp,
+                          letterSpacing: 0.5,
+                        ),
+                        textAlign: TextAlign.right,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Order Rows
+              ListView.separated(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: 5,
+                separatorBuilder: (context, index) => Divider(
+                  height: 1,
+                  color: AppColors.grey100,
+                  indent: 16.w,
+                  endIndent: 16.w,
+                ),
+                itemBuilder: (context, index) => _buildOrderRow(index),
+              ),
+
+              // Footer
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                decoration: BoxDecoration(
+                  color: AppColors.grey50.withOpacity(0.5),
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(16.r),
+                    bottomRight: Radius.circular(16.r),
+                  ),
+                  border: Border(
+                    top: BorderSide(color: AppColors.grey200, width: 1),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(4.w),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(4.r),
+                            ),
+                            child: Icon(
+                              Icons.receipt_long_outlined,
+                              size: 14.sp,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          Flexible(
+                            child: Text(
+                              'Showing 5 of 60 orders',
+                              style: AppTextStyle.caption.copyWith(
+                                color: AppColors.grey500,
+                                fontSize: 11.sp,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Total: ',
+                          style: AppTextStyle.bodySmall.copyWith(
+                            color: AppColors.grey600,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                        Text(
+                          '\$375',
+                          style: AppTextStyle.titleSmall.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -622,25 +865,26 @@ class DashboardScreen extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: 12.h),
-        ListView.separated(
-          shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          itemCount: 5,
-          separatorBuilder: (context, index) => SizedBox(height: 10.h),
-          itemBuilder: (context, index) => _buildOrderCard(index),
-        ),
       ],
     );
   }
 
-  Widget _buildOrderCard(int index) {
+  Widget _buildOrderRow(int index) {
+    final customerNames = [
+      'Sarah Johnson',
+      'Mike Chen',
+      'Emily Davis',
+      'Alex Rivera',
+      'Lisa Thompson',
+    ];
+    final itemCounts = ['3 items', '1 item', '5 items', '2 items', '4 items'];
+    final times = ['2:30 PM', '2:15 PM', '1:50 PM', '1:30 PM', '12:45 PM'];
+    final amounts = ['\$75', '\$25', '\$125', '\$50', '\$100'];
     final statuses = [
       'Pending',
       'Confirmed',
       'Preparing',
-      'Out for Delivery',
+      'Delivery',
       'Delivered',
     ];
     final statusColors = [
@@ -650,108 +894,193 @@ class DashboardScreen extends StatelessWidget {
       AppColors.outForDelivery,
       AppColors.success,
     ];
+    final statusBgColors = [
+      AppColors.warningSoft,
+      AppColors.infoSoft,
+      AppColors.preparingLight,
+      AppColors.outForDeliveryLight,
+      AppColors.successSoft,
+    ];
+    final statusIcons = [
+      Icons.schedule_rounded,
+      Icons.check_circle_outline_rounded,
+      Icons.restaurant_rounded,
+      Icons.delivery_dining_rounded,
+      Icons.task_alt_rounded,
+    ];
 
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.grey200, width: 1),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44.w,
-            height: 44.h,
-            decoration: BoxDecoration(
-              color: AppColors.grey50,
-              borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: AppColors.grey200, width: 1),
-            ),
-            child: Center(
-              child: Text(
-                '#${index + 1001}',
-                style: AppTextStyle.bodySmall.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          // Navigate to order details
+        },
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Row(
+            children: [
+              // Order Number
+              SizedBox(
+                width: 56.w,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: AppColors.grey50,
+                    borderRadius: BorderRadius.circular(6.r),
+                    border: Border.all(color: AppColors.grey200, width: 1),
+                  ),
+                  child: Text(
+                    '#${index + 1001}',
+                    style: AppTextStyle.labelSmall.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      fontSize: 10.sp,
+                      letterSpacing: 0,
+                    ),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              SizedBox(width: 10.w),
+
+              // Customer Info
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        'Customer Name',
-                        style: AppTextStyle.titleSmall.copyWith(
-                          fontWeight: FontWeight.w600,
+                    Text(
+                      customerNames[index],
+                      style: AppTextStyle.titleSmall.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13.sp,
+                        color: AppColors.textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 4.h),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.access_time_rounded,
+                          size: 11.sp,
+                          color: AppColors.grey400,
                         ),
+                        SizedBox(width: 3.w),
+                        Flexible(
+                          child: Text(
+                            '${times[index]} · ${itemCounts[index]}',
+                            style: AppTextStyle.caption.copyWith(
+                              color: AppColors.grey500,
+                              fontSize: 10.sp,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 8.w),
+
+              // Status Badge
+              SizedBox(
+                width: 70.w,
+                child: Center(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 6.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusBgColors[index],
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(
+                        color: statusColors[index].withOpacity(0.3),
+                        width: 1,
                       ),
                     ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          statusIcons[index],
+                          size: 9.sp,
+                          color: statusColors[index],
+                        ),
+                        SizedBox(width: 3.w),
+                        Flexible(
+                          child: Text(
+                            statuses[index],
+                            style: AppTextStyle.labelSmall.copyWith(
+                              color: statusColors[index],
+                              fontWeight: FontWeight.w600,
+                              fontSize: 8.sp,
+                              letterSpacing: 0,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 8.w),
+
+              // Amount + Payment Type
+              SizedBox(
+                width: 54.w,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      amounts[index],
+                      style: AppTextStyle.titleSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textPrimary,
+                        fontSize: 13.sp,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: 3.h),
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 4.h,
+                        horizontal: 5.w,
+                        vertical: 2.h,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColors[index % statusColors.length]
-                            .withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(6.r),
+                        color: index % 2 == 0
+                            ? AppColors.successSoft
+                            : AppColors.warningSoft,
+                        borderRadius: BorderRadius.circular(4.r),
                       ),
                       child: Text(
-                        statuses[index % statuses.length],
-                        style: AppTextStyle.caption.copyWith(
-                          color: statusColors[index % statusColors.length],
+                        index % 2 == 0 ? 'Paid' : 'COD',
+                        style: AppTextStyle.labelSmall.copyWith(
+                          fontSize: 8.sp,
                           fontWeight: FontWeight.w600,
-                          fontSize: 10.sp,
+                          color: index % 2 == 0
+                              ? AppColors.success
+                              : AppColors.warning,
+                          letterSpacing: 0.3,
                         ),
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 6.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.access_time_rounded,
-                      size: 13.sp,
-                      color: AppColors.grey500,
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      '2:30 PM',
-                      style: AppTextStyle.caption.copyWith(
-                        color: AppColors.grey600,
-                      ),
-                    ),
-                    SizedBox(width: 12.w),
-                    Text('•', style: TextStyle(color: AppColors.grey400)),
-                    SizedBox(width: 12.w),
-                    Text(
-                      '\$${(index + 1) * 25}',
-                      style: AppTextStyle.bodySmall.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          SizedBox(width: 8.w),
-          Icon(
-            Icons.chevron_right_rounded,
-            size: 20.sp,
-            color: AppColors.grey400,
-          ),
-        ],
+        ),
       ),
     );
   }

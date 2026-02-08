@@ -3,10 +3,8 @@ import '../dashboard/dashboard_screen.dart';
 import '../menu/menu_list_screen.dart';
 import '../orders/orders_screen.dart';
 import '../messages/conversations_screen.dart';
-import '../profile/my_profile_screen.dart';
+import 'more_menu_screen.dart';
 import '../../widgets/navigation/bottom_nav_bar.dart';
-import '../../../utils/app_colors.dart';
-import '../../../utils/app_text_style.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({Key? key}) : super(key: key);
@@ -27,8 +25,8 @@ class _MainScreenState extends State<MainScreen> {
     OrdersScreen(),
     // Chat/Messages Screen
     ConversationsScreen(),
-    // More/Profile Screen
-    MyProfileScreen(),
+    // More Menu Screen
+    MoreMenuScreen(),
   ];
 
   @override

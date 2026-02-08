@@ -10,205 +10,605 @@ class OrderDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final orderId = Get.arguments ?? 0;
-    
+
     return Scaffold(
+      backgroundColor: AppColors.backgroundSecondary,
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: Text('Order Details', style: AppTextStyle.appBarTitle.copyWith(fontSize: 18.sp)),
-        centerTitle: true,
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios_rounded,
+              color: AppColors.textPrimary, size: 20.sp),
+          onPressed: () => Get.back(),
+        ),
+        title: Text(
+          'Order #${orderId + 1001}',
+          style: AppTextStyle.titleLarge.copyWith(
+            fontSize: 20.sp,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        actions: [
+          Container(
+            margin: EdgeInsets.only(right: 16.w),
+            decoration: BoxDecoration(
+              color: AppColors.grey50,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: IconButton(
+              icon: Icon(Icons.more_vert_rounded,
+                  color: AppColors.grey700, size: 22.sp),
+              onPressed: () {},
+            ),
+          ),
+        ],
       ),
-      body: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Order header
-              Container(
-                padding: EdgeInsets.all(16.w),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceVariant,
-                  borderRadius: BorderRadius.circular(10.r),
+      body: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 8.h),
+            _buildStatusHeader(),
+            SizedBox(height: 20.h),
+            _buildStatusTimeline(),
+            SizedBox(height: 20.h),
+            _buildCustomerCard(),
+            SizedBox(height: 16.h),
+            _buildOrderItemsCard(),
+            SizedBox(height: 16.h),
+            _buildSummaryCard(),
+            SizedBox(height: 16.h),
+            _buildDeliveryCard(),
+            SizedBox(height: 24.h),
+            _buildActionButtons(),
+            SizedBox(height: 100.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ─── Status Header ───
+
+  Widget _buildStatusHeader() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.pending.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(
+          color: AppColors.pending.withValues(alpha: 0.2),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48.w,
+            height: 48.h,
+            decoration: BoxDecoration(
+              color: AppColors.pending.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(12.r),
+            ),
+            child: Icon(Icons.schedule_rounded,
+                size: 24.sp, color: AppColors.pending),
+          ),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Pending',
+                  style: AppTextStyle.titleMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.pending,
+                    fontSize: 16.sp,
+                  ),
                 ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Waiting for confirmation',
+                  style: AppTextStyle.caption.copyWith(
+                    color: AppColors.grey600,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+            decoration: BoxDecoration(
+              color: AppColors.warningSoft,
+              borderRadius: BorderRadius.circular(6.r),
+            ),
+            child: Text(
+              'COD',
+              style: AppTextStyle.labelSmall.copyWith(
+                color: AppColors.warning,
+                fontWeight: FontWeight.w700,
+                fontSize: 11.sp,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Status Timeline ───
+
+  Widget _buildStatusTimeline() {
+    final steps = [
+      _TimelineStep('Order Placed', '2:30 PM', true),
+      _TimelineStep('Confirmed', '', false),
+      _TimelineStep('Preparing', '', false),
+      _TimelineStep('Out for Delivery', '', false),
+      _TimelineStep('Delivered', '', false),
+    ];
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColors.grey200, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Order Progress',
+            style: AppTextStyle.titleSmall.copyWith(
+              fontWeight: FontWeight.w700,
+              fontSize: 14.sp,
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Row(
+            children: steps.asMap().entries.map((entry) {
+              final i = entry.key;
+              final step = entry.value;
+              final isLast = i == steps.length - 1;
+
+              return Expanded(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 24.w,
+                            height: 24.h,
+                            decoration: BoxDecoration(
+                              color: step.completed
+                                  ? AppColors.primary
+                                  : AppColors.grey200,
+                              shape: BoxShape.circle,
+                            ),
+                            child: step.completed
+                                ? Icon(Icons.check_rounded,
+                                    size: 14.sp, color: AppColors.white)
+                                : null,
+                          ),
+                          SizedBox(height: 6.h),
+                          Text(
+                            step.label,
+                            style: AppTextStyle.caption.copyWith(
+                              fontSize: 8.sp,
+                              fontWeight: step.completed
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                              color: step.completed
+                                  ? AppColors.textPrimary
+                                  : AppColors.grey400,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!isLast)
+                      Expanded(
+                        child: Container(
+                          height: 2.h,
+                          margin: EdgeInsets.only(bottom: 20.h),
+                          color: step.completed
+                              ? AppColors.primary
+                              : AppColors.grey200,
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ─── Customer Card ───
+
+  Widget _buildCustomerCard() {
+    return _buildSection(
+      title: 'Customer',
+      icon: Icons.person_outline_rounded,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 44.w,
+                height: 44.h,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Center(
+                  child: Text(
+                    'J',
+                    style: AppTextStyle.titleMedium.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18.sp,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Order #${orderId + 1001}',
-                          style: AppTextStyle.headlineSmall,
-                        ),
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                          decoration: BoxDecoration(
-                            color: AppColors.pending,
-                            borderRadius: BorderRadius.circular(20.r),
-                          ),
-                          child: Text(
-                            'Pending',
-                            style: AppTextStyle.caption.copyWith(
-                              color: AppColors.onPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 10.h),
                     Text(
-                      'Placed on: ${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
-                      style: AppTextStyle.bodyMedium.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                      'John Doe',
+                      style: AppTextStyle.titleSmall.copyWith(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      'john.doe@example.com',
+                      style: AppTextStyle.caption.copyWith(
+                        color: AppColors.grey500,
+                        fontSize: 12.sp,
                       ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: 20.h),
-              
-              // Customer info
-              Text(
-                'Customer Information',
-                style: AppTextStyle.titleMedium,
-              ),
-              SizedBox(height: 10.h),
-              Card(
-                elevation: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _InfoRow(label: 'Name:', value: 'John Doe', textStyle: AppTextStyle.bodyMedium),
-                      _InfoRow(label: 'Email:', value: 'john.doe@example.com', textStyle: AppTextStyle.bodyMedium),
-                      _InfoRow(label: 'Phone:', value: '+1 234 567 8900', textStyle: AppTextStyle.bodyMedium),
-                      _InfoRow(label: 'Address:', value: '123 Main St, City, Country', textStyle: AppTextStyle.bodyMedium),
-                    ],
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.chat_bubble_outline_rounded,
+                      color: AppColors.primary, size: 18.sp),
+                  onPressed: () {
+                    Get.snackbar('Chat', 'Opening chat with customer',
+                        snackPosition: SnackPosition.BOTTOM);
+                  },
+                  constraints: BoxConstraints(
+                    minWidth: 36.w,
+                    minHeight: 36.h,
                   ),
+                  padding: EdgeInsets.zero,
                 ),
               ),
-              SizedBox(height: 20.h),
-              
-              // Order items
-              Text(
-                'Order Items',
-                style: AppTextStyle.titleMedium,
-              ),
-              SizedBox(height: 10.h),
-              Card(
-                elevation: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: Column(
-                    children: [
-                      _OrderItem(name: 'Grilled Chicken Salad', price: 15.99, quantity: 2, textStyle: AppTextStyle.bodyMedium),
-                      Divider(height: 20.h),
-                      _OrderItem(name: 'Beef Burger', price: 12.50, quantity: 1, textStyle: AppTextStyle.bodyMedium),
-                      Divider(height: 20.h),
-                      _OrderItem(name: 'Caesar Salad', price: 10.99, quantity: 1, textStyle: AppTextStyle.bodyMedium),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              
-              // Order summary
-              Text(
-                'Order Summary',
-                style: AppTextStyle.titleMedium,
-              ),
-              SizedBox(height: 10.h),
-              Card(
-                elevation: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: Column(
-                    children: [
-                      _SummaryRow(label: 'Subtotal:', value: '\$68.47', textStyle: AppTextStyle.bodyMedium),
-                      _SummaryRow(label: 'Delivery Fee:', value: '\$3.00', textStyle: AppTextStyle.bodyMedium),
-                      _SummaryRow(label: 'Tax:', value: '\$5.48', textStyle: AppTextStyle.bodyMedium),
-                      Divider(height: 20.h),
-                      _SummaryRow(
-                        label: 'Total:',
-                        value: '\$76.95',
-                        isBold: true,
-                        textStyle: AppTextStyle.titleMedium,
+            ],
+          ),
+          SizedBox(height: 14.h),
+          Divider(height: 1, color: AppColors.grey100),
+          SizedBox(height: 14.h),
+          _buildInfoItem(Icons.phone_outlined, '+1 234 567 8900'),
+          SizedBox(height: 10.h),
+          _buildInfoItem(Icons.location_on_outlined, '123 Main St, City, Country'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoItem(IconData icon, String text) {
+    return Row(
+      children: [
+        Icon(icon, size: 16.sp, color: AppColors.grey400),
+        SizedBox(width: 10.w),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTextStyle.bodySmall.copyWith(
+              color: AppColors.grey600,
+              fontSize: 13.sp,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── Order Items Card ───
+
+  Widget _buildOrderItemsCard() {
+    final items = [
+      {'name': 'Grilled Chicken Salad', 'qty': 2, 'price': 15.99},
+      {'name': 'Beef Burger', 'qty': 1, 'price': 12.50},
+      {'name': 'Caesar Salad', 'qty': 1, 'price': 10.99},
+    ];
+
+    return _buildSection(
+      title: 'Order Items',
+      icon: Icons.receipt_long_outlined,
+      child: Column(
+        children: items.asMap().entries.map((entry) {
+          final i = entry.key;
+          final item = entry.value;
+          final qty = item['qty'] as int;
+          final price = item['price'] as double;
+
+          return Column(
+            children: [
+              if (i > 0)
+                Divider(height: 1, color: AppColors.grey100),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 28.w,
+                      height: 28.h,
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(6.r),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              
-              // Delivery info
-              Text(
-                'Delivery Information',
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 10.h),
-              Card(
-                elevation: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _InfoRow(label: 'Delivery Date:', value: 'Today, ${DateTime.now().hour}:${DateTime.now().minute}', textStyle: AppTextStyle.bodyMedium),
-                      _InfoRow(label: 'Delivery Time:', value: 'As soon as possible', textStyle: AppTextStyle.bodyMedium),
-                      _InfoRow(label: 'Special Instructions:', value: 'Ring doorbell twice', textStyle: AppTextStyle.bodyMedium),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 30.h),
-              
-              // Action buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        _showStatusChangeDialog(orderId);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.pending,
-                        foregroundColor: AppColors.onPrimary,
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
+                      child: Center(
+                        child: Text(
+                          '${qty}x',
+                          style: AppTextStyle.labelSmall.copyWith(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 10.sp,
+                          ),
                         ),
                       ),
-                      child: Text(
-                        'Update Status',
-                        style: AppTextStyle.button,
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['name'] as String,
+                            style: AppTextStyle.titleSmall.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.sp,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            '\$${price.toStringAsFixed(2)} each',
+                            style: AppTextStyle.caption.copyWith(
+                              color: AppColors.grey500,
+                              fontSize: 11.sp,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Get.snackbar('Delivery Proof', 'Upload delivery proof');
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.onPrimary,
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                      ),
-                      child: Text(
-                        'Delivery Proof',
-                        style: AppTextStyle.button,
+                    Text(
+                      '\$${(price * qty).toStringAsFixed(2)}',
+                      style: AppTextStyle.titleSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.sp,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+            ],
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  // ─── Summary Card ───
+
+  Widget _buildSummaryCard() {
+    return _buildSection(
+      title: 'Payment Summary',
+      icon: Icons.payment_outlined,
+      child: Column(
+        children: [
+          _buildSummaryRow('Subtotal', '\$68.47', false),
+          SizedBox(height: 8.h),
+          _buildSummaryRow('Delivery Fee', '\$3.00', false),
+          SizedBox(height: 8.h),
+          _buildSummaryRow('Tax', '\$5.48', false),
+          SizedBox(height: 12.h),
+          Divider(height: 1, color: AppColors.grey200),
+          SizedBox(height: 12.h),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Total',
+                style: AppTextStyle.titleMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15.sp,
+                ),
+              ),
+              Text(
+                '\$76.95',
+                style: AppTextStyle.titleMedium.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 17.sp,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryRow(String label, String value, bool isBold) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: AppTextStyle.bodySmall.copyWith(
+            color: AppColors.grey600,
+            fontSize: 13.sp,
+          ),
+        ),
+        Text(
+          value,
+          style: AppTextStyle.bodySmall.copyWith(
+            fontWeight: FontWeight.w600,
+            fontSize: 13.sp,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ─── Delivery Card ───
+
+  Widget _buildDeliveryCard() {
+    return _buildSection(
+      title: 'Delivery Details',
+      icon: Icons.local_shipping_outlined,
+      child: Column(
+        children: [
+          _buildDeliveryRow(
+              Icons.calendar_today_outlined, 'Date', 'Today, Feb 09'),
+          SizedBox(height: 12.h),
+          _buildDeliveryRow(
+              Icons.access_time_rounded, 'Time', 'As soon as possible'),
+          SizedBox(height: 12.h),
+          _buildDeliveryRow(
+              Icons.note_outlined, 'Instructions', 'Ring doorbell twice'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDeliveryRow(IconData icon, String label, String value) {
+    return Row(
+      children: [
+        Container(
+          width: 32.w,
+          height: 32.h,
+          decoration: BoxDecoration(
+            color: AppColors.grey50,
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Icon(icon, size: 16.sp, color: AppColors.grey600),
+        ),
+        SizedBox(width: 12.w),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: AppTextStyle.caption.copyWith(
+                color: AppColors.grey400,
+                fontSize: 10.sp,
+              ),
+            ),
+            SizedBox(height: 2.h),
+            Text(
+              value,
+              style: AppTextStyle.titleSmall.copyWith(
+                fontWeight: FontWeight.w600,
+                fontSize: 13.sp,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // ─── Action Buttons ───
+
+  Widget _buildActionButtons() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildActionButton(
+              label: 'Update Status',
+              icon: Icons.sync_rounded,
+              color: AppColors.pending,
+              isFilled: false,
+              onTap: () => _showStatusChangeDialog(),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: _buildActionButton(
+              label: 'Delivery Proof',
+              icon: Icons.camera_alt_outlined,
+              color: AppColors.primary,
+              isFilled: true,
+              onTap: () {
+                Get.snackbar('Upload', 'Upload delivery proof',
+                    snackPosition: SnackPosition.BOTTOM);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton({
+    required String label,
+    required IconData icon,
+    required Color color,
+    required bool isFilled,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12.r),
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 14.h),
+          decoration: BoxDecoration(
+            color: isFilled ? color : Colors.transparent,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: color, width: 1.5),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon,
+                  size: 18.sp,
+                  color: isFilled ? AppColors.white : color),
+              SizedBox(width: 8.w),
+              Text(
+                label,
+                style: AppTextStyle.labelLarge.copyWith(
+                  color: isFilled ? AppColors.white : color,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13.sp,
+                ),
               ),
             ],
           ),
@@ -217,235 +617,158 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  void _showStatusChangeDialog(int orderId) {
+  // ─── Section Builder ───
+
+  Widget _buildSection({
+    required String title,
+    required IconData icon,
+    required Widget child,
+  }) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColors.grey200, width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18.sp, color: AppColors.grey600),
+              SizedBox(width: 8.w),
+              Text(
+                title,
+                style: AppTextStyle.titleSmall.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14.sp,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 14.h),
+          child,
+        ],
+      ),
+    );
+  }
+
+  // ─── Status Change Bottom Sheet ───
+
+  void _showStatusChangeDialog() {
+    final options = [
+      _StatusChoice('Confirmed', Icons.check_circle_outline_rounded, AppColors.confirmed),
+      _StatusChoice('Preparing', Icons.restaurant_rounded, AppColors.preparing),
+      _StatusChoice('Out for Delivery', Icons.delivery_dining_rounded, AppColors.outForDelivery),
+      _StatusChoice('Delivered', Icons.task_alt_rounded, AppColors.delivered),
+      _StatusChoice('Cancelled', Icons.cancel_outlined, AppColors.cancelled),
+      _StatusChoice('Returned', Icons.assignment_return_outlined, AppColors.returned),
+    ];
+
     Get.bottomSheet(
       Container(
-        padding: EdgeInsets.all(16.w),
+        padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 30.h),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+          color: AppColors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              'Change Order Status',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
+            // Handle bar
+            Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: AppColors.grey300,
+                borderRadius: BorderRadius.circular(2.r),
               ),
             ),
             SizedBox(height: 20.h),
-            _StatusOption(
-              title: 'Confirmed',
-              color: Colors.blue,
-              onTap: () {
-                Get.back();
-                Get.snackbar('Status Updated', 'Order confirmed');
-              },
-            ),
-            _StatusOption(
-              title: 'Preparing',
-              color: Colors.purple,
-              onTap: () {
-                Get.back();
-                Get.snackbar('Status Updated', 'Order is being prepared');
-              },
-            ),
-            _StatusOption(
-              title: 'Out for Delivery',
-              color: Colors.teal,
-              onTap: () {
-                Get.back();
-                Get.snackbar('Status Updated', 'Order is out for delivery');
-              },
-            ),
-            _StatusOption(
-              title: 'Delivered',
-              color: Colors.green,
-              onTap: () {
-                Get.back();
-                Get.snackbar('Status Updated', 'Order delivered');
-              },
-            ),
-            _StatusOption(
-              title: 'Cancelled',
-              color: Colors.red,
-              onTap: () {
-                Get.back();
-                Get.snackbar('Status Updated', 'Order cancelled');
-              },
-            ),
-            _StatusOption(
-              title: 'Returned',
-              color: Colors.orange,
-              onTap: () {
-                Get.back();
-                Get.snackbar('Status Updated', 'Order returned');
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final TextStyle textStyle;
-
-  const _InfoRow({required this.label, required this.value, required this.textStyle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 100.w,
-            child: Text(
-              label,
-              style: textStyle.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: textStyle,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OrderItem extends StatelessWidget {
-  final String name;
-  final double price;
-  final int quantity;
-  final TextStyle textStyle;
-
-  const _OrderItem({
-    required this.name,
-    required this.price,
-    required this.quantity,
-    required this.textStyle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            '$quantity x $name',
-            style: textStyle,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            '\$${(price * quantity).toStringAsFixed(2)}',
-            textAlign: TextAlign.right,
-            style: textStyle,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool isBold;
-  final TextStyle textStyle;
-
-  const _SummaryRow({
-    required this.label,
-    required this.value,
-    this.isBold = false,
-    required this.textStyle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: isBold ? textStyle.copyWith(fontWeight: FontWeight.bold) : textStyle,
-          ),
-          Text(
-            value,
-            style: isBold ? textStyle.copyWith(fontWeight: FontWeight.bold) : textStyle,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatusOption extends StatelessWidget {
-  final String title;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _StatusOption({
-    required this.title,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(16.w),
-        margin: EdgeInsets.only(bottom: 10.h),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(10.r),
-          border: Border.all(color: color),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.arrow_forward_ios,
-                size: 12.sp,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(width: 10.w),
             Text(
-              title,
-              style: TextStyle(
-                fontSize: 16.sp,
-                color: color,
-                fontWeight: FontWeight.bold,
+              'Update Order Status',
+              style: AppTextStyle.titleMedium.copyWith(
+                fontWeight: FontWeight.w700,
+                fontSize: 18.sp,
               ),
             ),
+            SizedBox(height: 20.h),
+            ...options.map((opt) => Padding(
+              padding: EdgeInsets.only(bottom: 8.h),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    Get.back();
+                    Get.snackbar(
+                      'Status Updated',
+                      'Order marked as ${opt.label}',
+                      snackPosition: SnackPosition.BOTTOM,
+                      backgroundColor: opt.color,
+                      colorText: AppColors.white,
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: 16.w, vertical: 14.h),
+                    decoration: BoxDecoration(
+                      color: opt.color.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(12.r),
+                      border: Border.all(
+                        color: opt.color.withValues(alpha: 0.2),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 36.w,
+                          height: 36.h,
+                          decoration: BoxDecoration(
+                            color: opt.color.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Icon(opt.icon,
+                              size: 18.sp, color: opt.color),
+                        ),
+                        SizedBox(width: 14.w),
+                        Text(
+                          opt.label,
+                          style: AppTextStyle.titleSmall.copyWith(
+                            color: opt.color,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                        const Spacer(),
+                        Icon(Icons.arrow_forward_ios_rounded,
+                            size: 14.sp, color: opt.color),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )),
           ],
         ),
       ),
     );
   }
+}
+
+class _TimelineStep {
+  final String label;
+  final String time;
+  final bool completed;
+  const _TimelineStep(this.label, this.time, this.completed);
+}
+
+class _StatusChoice {
+  final String label;
+  final IconData icon;
+  final Color color;
+  const _StatusChoice(this.label, this.icon, this.color);
 }

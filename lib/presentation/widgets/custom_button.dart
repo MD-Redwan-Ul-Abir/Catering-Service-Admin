@@ -1,279 +1,448 @@
+// lib/presentation/widgets/custom_button.dart
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text_style.dart';
 
-enum ButtonVariant { primary, secondary, outline, text, gradient }
+enum ButtonVariant {
+  /// Solid filled button — primary action
+  filled,
+
+  /// Soft tinted background — secondary action
+  soft,
+
+  /// Border only — tertiary action
+  outline,
+
+  /// No background — minimal action
+  text,
+
+  /// Danger/destructive action
+  danger,
+
+  /// Success/confirm action
+  success,
+}
+
+enum ButtonSize { small, medium, large }
 
 class CustomButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
-  final Color? backgroundColor;
-  final Color? textColor;
-  final double? width;
-  final double? height;
-  final EdgeInsetsGeometry? margin;
-  final EdgeInsetsGeometry? padding;
-  final bool isLoading;
   final ButtonVariant variant;
+  final ButtonSize size;
+  final Color? color;
   final IconData? icon;
   final bool iconRight;
+  final bool isLoading;
+  final bool isDisabled;
+  final bool fullWidth;
+  final double? borderRadius;
 
   const CustomButton({
-    Key? key,
+    super.key,
     required this.text,
     this.onPressed,
-    this.backgroundColor,
-    this.textColor,
-    this.width,
-    this.height,
-    this.margin,
-    this.padding,
-    this.isLoading = false,
-    this.variant = ButtonVariant.primary,
+    this.variant = ButtonVariant.filled,
+    this.size = ButtonSize.medium,
+    this.color,
     this.icon,
     this.iconRight = false,
-  }) : super(key: key);
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.fullWidth = true,
+    this.borderRadius,
+  });
+
+  // Convenience constructors
+  const CustomButton.filled({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.size = ButtonSize.medium,
+    this.color,
+    this.icon,
+    this.iconRight = false,
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.fullWidth = true,
+    this.borderRadius,
+  }) : variant = ButtonVariant.filled;
+
+  const CustomButton.soft({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.size = ButtonSize.medium,
+    this.color,
+    this.icon,
+    this.iconRight = false,
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.fullWidth = true,
+    this.borderRadius,
+  }) : variant = ButtonVariant.soft;
+
+  const CustomButton.outline({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.size = ButtonSize.medium,
+    this.color,
+    this.icon,
+    this.iconRight = false,
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.fullWidth = true,
+    this.borderRadius,
+  }) : variant = ButtonVariant.outline;
+
+  const CustomButton.text({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.size = ButtonSize.medium,
+    this.color,
+    this.icon,
+    this.iconRight = false,
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.fullWidth = true,
+    this.borderRadius,
+  }) : variant = ButtonVariant.text;
+
+  const CustomButton.danger({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.size = ButtonSize.medium,
+    this.icon,
+    this.iconRight = false,
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.fullWidth = true,
+    this.borderRadius,
+  }) : variant = ButtonVariant.danger,
+       color = null;
+
+  const CustomButton.success({
+    super.key,
+    required this.text,
+    this.onPressed,
+    this.size = ButtonSize.medium,
+    this.icon,
+    this.iconRight = false,
+    this.isLoading = false,
+    this.isDisabled = false,
+    this.fullWidth = true,
+    this.borderRadius,
+  }) : variant = ButtonVariant.success,
+       color = null;
+
+  // Size values
+  double get _height {
+    switch (size) {
+      case ButtonSize.small:
+        return 38.h;
+      case ButtonSize.medium:
+        return 48.h;
+      case ButtonSize.large:
+        return 56.h;
+    }
+  }
+
+  double get _fontSize {
+    switch (size) {
+      case ButtonSize.small:
+        return 12.sp;
+      case ButtonSize.medium:
+        return 14.sp;
+      case ButtonSize.large:
+        return 16.sp;
+    }
+  }
+
+  double get _iconSize {
+    switch (size) {
+      case ButtonSize.small:
+        return 16.sp;
+      case ButtonSize.medium:
+        return 18.sp;
+      case ButtonSize.large:
+        return 20.sp;
+    }
+  }
+
+  EdgeInsets get _padding {
+    switch (size) {
+      case ButtonSize.small:
+        return EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h);
+      case ButtonSize.medium:
+        return EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h);
+      case ButtonSize.large:
+        return EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h);
+    }
+  }
+
+  double get _radius => borderRadius?.r ?? 12.r;
+
+  // Color values
+  Color get _baseColor {
+    if (variant == ButtonVariant.danger) return AppColors.error;
+    if (variant == ButtonVariant.success) return AppColors.success;
+    return color ?? AppColors.primary;
+  }
+
+  bool get _enabled => !isDisabled && !isLoading && onPressed != null;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: height ?? 52.h,
-      margin: margin,
+    return SizedBox(
+      width: fullWidth ? double.infinity : null,
+      height: _height,
       child: _buildButton(),
     );
   }
 
   Widget _buildButton() {
     switch (variant) {
-      case ButtonVariant.primary:
-        return _buildPrimaryButton();
-      case ButtonVariant.secondary:
-        return _buildSecondaryButton();
+      case ButtonVariant.filled:
+      case ButtonVariant.danger:
+      case ButtonVariant.success:
+        return _buildFilledButton();
+      case ButtonVariant.soft:
+        return _buildSoftButton();
       case ButtonVariant.outline:
         return _buildOutlineButton();
       case ButtonVariant.text:
         return _buildTextButton();
-      case ButtonVariant.gradient:
-        return _buildGradientButton();
     }
   }
 
-  // Primary Button - Solid color with elevation
-  Widget _buildPrimaryButton() {
+  // ==================== FILLED ====================
+  Widget _buildFilledButton() {
     return ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
+      onPressed: _enabled ? onPressed : null,
       style: ElevatedButton.styleFrom(
-        backgroundColor: backgroundColor ?? AppColors.primary,
-        foregroundColor: textColor ?? AppColors.white,
-        padding:
-            padding ?? EdgeInsets.symmetric(vertical: 14.h, horizontal: 24.w),
-        elevation: 2,
-        shadowColor: (backgroundColor ?? AppColors.primary).withOpacity(0.4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
-        ),
-      ),
-      child: _buildButtonContent(textColor ?? AppColors.white),
-    );
-  }
-
-  // Secondary Button - Light background
-  Widget _buildSecondaryButton() {
-    return ElevatedButton(
-      onPressed: isLoading ? null : onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.secondary.withOpacity(0.1),
-        foregroundColor: AppColors.secondary,
-        padding:
-            padding ?? EdgeInsets.symmetric(vertical: 14.h, horizontal: 24.w),
+        backgroundColor: _enabled ? _baseColor : AppColors.grey200,
+        foregroundColor: AppColors.white,
         elevation: 0,
+        padding: _padding,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(_radius),
         ),
+        disabledBackgroundColor: AppColors.grey200,
+        disabledForegroundColor: AppColors.grey400,
       ),
-      child: _buildButtonContent(AppColors.secondary),
+      child: _buildContent(_enabled ? AppColors.white : AppColors.grey400),
     );
   }
 
-  // Outline Button - Border only
+  // ==================== SOFT ====================
+  Widget _buildSoftButton() {
+    final Color bgColor = _enabled
+        ? _baseColor.withOpacity(0.1)
+        : AppColors.grey100;
+    final Color fgColor = _enabled ? _baseColor : AppColors.grey400;
+
+    return ElevatedButton(
+      onPressed: _enabled ? onPressed : null,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: bgColor,
+        foregroundColor: fgColor,
+        elevation: 0,
+        padding: _padding,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_radius),
+        ),
+        disabledBackgroundColor: AppColors.grey100,
+        disabledForegroundColor: AppColors.grey400,
+      ),
+      child: _buildContent(fgColor),
+    );
+  }
+
+  // ==================== OUTLINE ====================
   Widget _buildOutlineButton() {
+    final Color borderColor = _enabled
+        ? _baseColor.withOpacity(0.4)
+        : AppColors.grey200;
+    final Color fgColor = _enabled ? _baseColor : AppColors.grey400;
+
     return OutlinedButton(
-      onPressed: isLoading ? null : onPressed,
+      onPressed: _enabled ? onPressed : null,
       style: OutlinedButton.styleFrom(
-        foregroundColor: backgroundColor ?? AppColors.primary,
-        padding:
-            padding ?? EdgeInsets.symmetric(vertical: 14.h, horizontal: 24.w),
-        side: BorderSide(color: backgroundColor ?? AppColors.primary, width: 2),
+        foregroundColor: fgColor,
+        padding: _padding,
+        side: BorderSide(color: borderColor, width: 1.5),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(_radius),
         ),
+        disabledForegroundColor: AppColors.grey400,
       ),
-      child: _buildButtonContent(backgroundColor ?? AppColors.primary),
+      child: _buildContent(fgColor),
     );
   }
 
-  // Text Button - No background
+  // ==================== TEXT ====================
   Widget _buildTextButton() {
+    final Color fgColor = _enabled ? _baseColor : AppColors.grey400;
+
     return TextButton(
-      onPressed: isLoading ? null : onPressed,
+      onPressed: _enabled ? onPressed : null,
       style: TextButton.styleFrom(
-        foregroundColor: backgroundColor ?? AppColors.primary,
-        padding:
-            padding ?? EdgeInsets.symmetric(vertical: 14.h, horizontal: 24.w),
+        foregroundColor: fgColor,
+        padding: _padding,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14.r),
+          borderRadius: BorderRadius.circular(_radius),
         ),
+        disabledForegroundColor: AppColors.grey400,
       ),
-      child: _buildButtonContent(backgroundColor ?? AppColors.primary),
+      child: _buildContent(fgColor),
     );
   }
 
-  // Gradient Button - Eye-catching gradient
-  Widget _buildGradientButton() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: BorderRadius.circular(14.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withOpacity(0.4),
-            blurRadius: 12,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          foregroundColor: AppColors.white,
-          padding:
-              padding ?? EdgeInsets.symmetric(vertical: 14.h, horizontal: 24.w),
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14.r),
-          ),
-        ),
-        child: _buildButtonContent(AppColors.white),
-      ),
-    );
-  }
+  // ==================== CONTENT ====================
 
-  Widget _buildButtonContent(Color color) {
+  Widget _buildContent(Color contentColor) {
     if (isLoading) {
       return SizedBox(
         width: 20.w,
         height: 20.h,
         child: CircularProgressIndicator(
           strokeWidth: 2.5,
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+          valueColor: AlwaysStoppedAnimation<Color>(contentColor),
         ),
       );
     }
 
-    if (icon != null) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (!iconRight) ...[Icon(icon, size: 20.sp), SizedBox(width: 8.w)],
-          Text(
-            text,
-            style: AppTextStyle.buttonMedium.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          if (iconRight) ...[SizedBox(width: 8.w), Icon(icon, size: 20.sp)],
-        ],
+    if (icon == null) {
+      return Text(
+        text,
+        style: AppTextStyle.labelLarge.copyWith(
+          color: contentColor,
+          fontWeight: FontWeight.w600,
+          fontSize: _fontSize,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       );
     }
 
-    return Text(
-      text,
-      style: AppTextStyle.buttonMedium.copyWith(
-        color: color,
-        fontWeight: FontWeight.w600,
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (!iconRight) ...[
+          Icon(icon, size: _iconSize, color: contentColor),
+          SizedBox(width: 6.w),
+        ],
+        Flexible(
+          child: Text(
+            text,
+            style: AppTextStyle.labelLarge.copyWith(
+              color: contentColor,
+              fontWeight: FontWeight.w600,
+              fontSize: _fontSize,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (iconRight) ...[
+          SizedBox(width: 6.w),
+          Icon(icon, size: _iconSize, color: contentColor),
+        ],
+      ],
     );
   }
 }
 
-/// Icon Button with modern styling
-class CustomIconButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onPressed;
-  final Color? backgroundColor;
-  final Color? iconColor;
-  final double? size;
-  final bool showBadge;
-  final int badgeCount;
+// ==================== BUTTON GROUP ====================
 
-  const CustomIconButton({
-    Key? key,
-    required this.icon,
-    required this.onPressed,
-    this.backgroundColor,
-    this.iconColor,
-    this.size,
-    this.showBadge = false,
-    this.badgeCount = 0,
-  }) : super(key: key);
+/// Two buttons side by side — commonly used in dialogs
+class ButtonGroup extends StatelessWidget {
+  final String primaryText;
+  final String secondaryText;
+  final VoidCallback? onPrimaryPressed;
+  final VoidCallback? onSecondaryPressed;
+  final ButtonVariant primaryVariant;
+  final ButtonVariant secondaryVariant;
+  final Color? primaryColor;
+  final bool isLoading;
+
+  const ButtonGroup({
+    super.key,
+    required this.primaryText,
+    required this.secondaryText,
+    this.onPrimaryPressed,
+    this.onSecondaryPressed,
+    this.primaryVariant = ButtonVariant.filled,
+    this.secondaryVariant = ButtonVariant.outline,
+    this.primaryColor,
+    this.isLoading = false,
+  });
+
+  /// Delete confirmation preset
+  const ButtonGroup.delete({
+    super.key,
+    this.primaryText = 'Delete',
+    this.secondaryText = 'Cancel',
+    this.onPrimaryPressed,
+    this.onSecondaryPressed,
+    this.isLoading = false,
+  }) : primaryVariant = ButtonVariant.danger,
+       secondaryVariant = ButtonVariant.outline,
+       primaryColor = null;
+
+  /// Save/Cancel preset
+  const ButtonGroup.save({
+    super.key,
+    this.primaryText = 'Save',
+    this.secondaryText = 'Cancel',
+    this.onPrimaryPressed,
+    this.onSecondaryPressed,
+    this.isLoading = false,
+  }) : primaryVariant = ButtonVariant.filled,
+       secondaryVariant = ButtonVariant.outline,
+       primaryColor = null;
+
+  /// Confirm preset
+  const ButtonGroup.confirm({
+    super.key,
+    this.primaryText = 'Confirm',
+    this.secondaryText = 'Cancel',
+    this.onPrimaryPressed,
+    this.onSecondaryPressed,
+    this.isLoading = false,
+  }) : primaryVariant = ButtonVariant.success,
+       secondaryVariant = ButtonVariant.outline,
+       primaryColor = null;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
+    return Row(
       children: [
-        Container(
-          decoration: BoxDecoration(
-            color: backgroundColor ?? AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12.r),
-            boxShadow: [
-              BoxShadow(
-                color: (backgroundColor ?? AppColors.primary).withOpacity(0.1),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-          child: IconButton(
-            onPressed: onPressed,
-            icon: Icon(
-              icon,
-              color: iconColor ?? AppColors.primary,
-              size: size ?? 24.sp,
-            ),
-            padding: EdgeInsets.all(12.w),
+        Expanded(
+          child: CustomButton(
+            text: secondaryText,
+            onPressed: onSecondaryPressed,
+            variant: secondaryVariant,
+            size: ButtonSize.medium,
           ),
         ),
-        if (showBadge && badgeCount > 0)
-          Positioned(
-            right: 0,
-            top: 0,
-            child: Container(
-              padding: EdgeInsets.all(4.w),
-              decoration: BoxDecoration(
-                color: AppColors.error,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.white, width: 2),
-              ),
-              constraints: BoxConstraints(minWidth: 18.w, minHeight: 18.h),
-              child: Center(
-                child: Text(
-                  badgeCount > 99 ? '99+' : badgeCount.toString(),
-                  style: AppTextStyle.caption.copyWith(
-                    color: AppColors.white,
-                    fontSize: 9.sp,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: CustomButton(
+            text: primaryText,
+            onPressed: onPrimaryPressed,
+            variant: primaryVariant,
+            color: primaryColor,
+            isLoading: isLoading,
+            size: ButtonSize.medium,
           ),
+        ),
       ],
     );
   }

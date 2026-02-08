@@ -19,6 +19,10 @@ import '../pages/admin/change_ownership_screen.dart';
 import '../pages/profile/my_profile_screen.dart';
 import '../pages/profile/business_profile_screen.dart';
 import '../pages/profile/change_password_screen.dart';
+import '../pages/notifications/notifications_screen.dart';
+import '../pages/analytics/analytics_screen.dart';
+import '../pages/settings/notification_settings_screen.dart';
+import '../pages/admin/edit_sub_admin_screen.dart';
 import 'app_routes.dart';
 
 /* Create all the routes for the application */
@@ -117,6 +121,26 @@ class AppPages {
     GetPage(
       name: AppRoutes.CHANGE_PASSWORD,
       page: () => const ChangePasswordScreen(),
+      binding: CounterBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.NOTIFICATIONS,
+      page: () => const NotificationsScreen(),
+      binding: CounterBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.ANALYTICS,
+      page: () => const AnalyticsScreen(),
+      binding: CounterBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.NOTIFICATION_SETTINGS,
+      page: () => const NotificationSettingsScreen(),
+      binding: CounterBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.EDIT_SUB_ADMIN,
+      page: () => const EditSubAdminScreen(),
       binding: CounterBinding(),
     ),
   ];
