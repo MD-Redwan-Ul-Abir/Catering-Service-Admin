@@ -14,25 +14,23 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final ScrollController _scrollController = ScrollController();
-  double _scrollOffset = 0;
+  final ValueNotifier<double> _scrollOffset = ValueNotifier<double>(0.0);
 
   /// How far (in pixels) the user scrolls before the app bar is fully green.
   static const double _scrollThreshold = 30.0;
-
-  /// 0.0 = top (white), 1.0 = scrolled (green).
-  double get _progress => (_scrollOffset / _scrollThreshold).clamp(0.0, 1.0);
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(() {
-      setState(() => _scrollOffset = _scrollController.offset);
+      _scrollOffset.value = _scrollController.offset;
     });
   }
 
   @override
   void dispose() {
     _scrollController.dispose();
+    _scrollOffset.dispose();
     super.dispose();
   }
 
@@ -69,92 +67,116 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   PreferredSizeWidget _buildAppBar() {
-    final t = _progress;
+    return PreferredSize(
+      preferredSize: Size.fromHeight(70.h),
+      child: ValueListenableBuilder<double>(
+        valueListenable: _scrollOffset,
+        builder: (context, scrollOffset, child) {
+          final t = (scrollOffset / _scrollThreshold).clamp(0.0, 1.0);
 
-    // Interpolate colors from white → dark navy as user scrolls
-    final bgColor = Color.lerp(AppColors.white, AppColors.darkNavy, t)!;
-    final titleColor = Color.lerp(AppColors.textPrimary, AppColors.white, t)!;
-    final subtitleColor = Color.lerp(AppColors.grey600, AppColors.white.withValues(alpha: 0.7), t)!;
-    final iconColor = Color.lerp(AppColors.grey700, AppColors.white, t)!;
-    final iconBgColor = Color.lerp(AppColors.grey50, AppColors.white.withValues(alpha: 0.12), t)!;
-    final badgeBorderColor = Color.lerp(AppColors.white, AppColors.darkNavy, t)!;
+          // Interpolate colors from white → dark navy as user scrolls
+          final bgColor = Color.lerp(AppColors.white, AppColors.darkNavy, t)!;
+          final titleColor = Color.lerp(
+            AppColors.textPrimary,
+            AppColors.white,
+            t,
+          )!;
+          final subtitleColor = Color.lerp(
+            AppColors.grey600,
+            AppColors.white.withValues(alpha: 0.7),
+            t,
+          )!;
+          final iconColor = Color.lerp(AppColors.grey700, AppColors.white, t)!;
+          final iconBgColor = Color.lerp(
+            AppColors.grey50,
+            AppColors.white.withValues(alpha: 0.12),
+            t,
+          )!;
+          final badgeBorderColor = Color.lerp(
+            AppColors.white,
+            AppColors.darkNavy,
+            t,
+          )!;
 
-    return AppBar(
-      backgroundColor: bgColor,
-      elevation: t > 0.5 ? 2 : 0,
-      shadowColor: AppColors.darkNavy.withValues(alpha: 0.3),
-      toolbarHeight: 70.h,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Dashboard',
-            style: AppTextStyle.titleLarge.copyWith(
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w700,
-              color: titleColor,
-            ),
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            'Thursday, Feb 05, 2026',
-            style: AppTextStyle.bodySmall.copyWith(
-              color: subtitleColor,
-              fontSize: 12.sp,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        Container(
-          margin: EdgeInsets.only(right: 8.w),
-          decoration: BoxDecoration(
-            color: iconBgColor,
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: IconButton(
-            icon: Icon(
-              Icons.search_rounded,
-              color: iconColor,
-              size: 22.sp,
-            ),
-            onPressed: () {},
-          ),
-        ),
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              margin: EdgeInsets.only(right: 16.w),
-              decoration: BoxDecoration(
-                color: iconBgColor,
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: IconButton(
-                icon: Icon(
-                  Icons.notifications_outlined,
-                  color: iconColor,
-                  size: 22.sp,
+          return AppBar(
+            backgroundColor: bgColor,
+            elevation: t > 0.5 ? 2 : 0,
+            shadowColor: AppColors.darkNavy.withValues(alpha: 0.3),
+            toolbarHeight: 70.h,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Dashboard',
+                  style: AppTextStyle.titleLarge.copyWith(
+                    fontSize: 22.sp,
+                    fontWeight: FontWeight.w700,
+                    color: titleColor,
+                  ),
                 ),
-                onPressed: () => Get.toNamed(AppRoutes.NOTIFICATIONS),
-              ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Thursday, Feb 05, 2026',
+                  style: AppTextStyle.bodySmall.copyWith(
+                    color: subtitleColor,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ],
             ),
-            Positioned(
-              right: 12.w,
-              top: 8.h,
-              child: Container(
-                width: 8.w,
-                height: 8.h,
+            actions: [
+              Container(
+                margin: EdgeInsets.only(right: 8.w),
                 decoration: BoxDecoration(
-                  color: AppColors.error,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: badgeBorderColor, width: 1.5),
+                  color: iconBgColor,
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: IconButton(
+                  icon: Icon(
+                    Icons.search_rounded,
+                    color: iconColor,
+                    size: 22.sp,
+                  ),
+                  onPressed: () {},
                 ),
               ),
-            ),
-          ],
-        ),
-      ],
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    margin: EdgeInsets.only(right: 16.w),
+                    decoration: BoxDecoration(
+                      color: iconBgColor,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.notifications_outlined,
+                        color: iconColor,
+                        size: 22.sp,
+                      ),
+                      onPressed: () => Get.toNamed(AppRoutes.NOTIFICATIONS),
+                    ),
+                  ),
+                  Positioned(
+                    right: 12.w,
+                    top: 8.h,
+                    child: Container(
+                      width: 8.w,
+                      height: 8.h,
+                      decoration: BoxDecoration(
+                        color: AppColors.error,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: badgeBorderColor, width: 1.5),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -250,12 +272,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildDateFilter() {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20.w),
+    return SizedBox(
       height: 44.h,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
+          SizedBox(width: 20.w),
           _buildFilterChip('Today', true),
           SizedBox(width: 8.w),
           _buildFilterChip('Yesterday', false),

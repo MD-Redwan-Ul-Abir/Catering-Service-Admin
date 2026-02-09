@@ -13,9 +13,7 @@ class MoreMenuScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: CustomAppBar(
-        title: 'More',
-      ),
+      appBar: CustomAppBar(title: 'More'),
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
@@ -98,32 +96,32 @@ class MoreMenuScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
-            _buildMenuSection(
-              title: 'Support',
-              items: [
-                _MenuItem(
-                  icon: Icons.help_outline_rounded,
-                  title: 'Help Center',
-                  subtitle: 'FAQs and user guide',
-                  color: AppColors.info,
-                  onTap: () {
-                    Get.snackbar(
-                      'Help Center',
-                      'Help center coming soon',
-                      snackPosition: SnackPosition.BOTTOM,
-                    );
-                  },
-                ),
-                _MenuItem(
-                  icon: Icons.info_outline_rounded,
-                  title: 'About App',
-                  subtitle: 'Version 1.0.0',
-                  color: AppColors.grey,
-                  onTap: () => _showAboutDialog(),
-                ),
-              ],
-            ),
+            // SizedBox(height: 16.h),
+            // _buildMenuSection(
+            //   title: 'Support',
+            //   items: [
+            //     _MenuItem(
+            //       icon: Icons.help_outline_rounded,
+            //       title: 'Help Center',
+            //       subtitle: 'FAQs and user guide',
+            //       color: AppColors.info,
+            //       onTap: () {
+            //         Get.snackbar(
+            //           'Help Center',
+            //           'Help center coming soon',
+            //           snackPosition: SnackPosition.BOTTOM,
+            //         );
+            //       },
+            //     ),
+            //     _MenuItem(
+            //       icon: Icons.info_outline_rounded,
+            //       title: 'About App',
+            //       subtitle: 'Version 1.0.0',
+            //       color: AppColors.grey,
+            //       onTap: () => _showAboutDialog(),
+            //     ),
+            //   ],
+            // ),
             SizedBox(height: 24.h),
             _buildLogoutButton(),
             SizedBox(height: 100.h),
@@ -236,10 +234,7 @@ class MoreMenuScreen extends StatelessWidget {
               if (superAdminOnly) ...[
                 SizedBox(width: 8.w),
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 6.w,
-                    vertical: 2.h,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                   decoration: BoxDecoration(
                     color: AppColors.warningSoft,
                     borderRadius: BorderRadius.circular(4.r),
@@ -272,11 +267,7 @@ class MoreMenuScreen extends StatelessWidget {
               return Column(
                 children: [
                   if (index > 0)
-                    Divider(
-                      height: 1,
-                      color: AppColors.grey100,
-                      indent: 56.w,
-                    ),
+                    Divider(height: 1, color: AppColors.grey100, indent: 56.w),
                   _buildMenuTile(item),
                 ],
               );
@@ -304,11 +295,7 @@ class MoreMenuScreen extends StatelessWidget {
                   color: item.color.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(
-                  item.icon,
-                  size: 20.sp,
-                  color: item.color,
-                ),
+                child: Icon(item.icon, size: 20.sp, color: item.color),
               ),
               SizedBox(width: 14.w),
               Expanded(
@@ -335,10 +322,7 @@ class MoreMenuScreen extends StatelessWidget {
               ),
               if (item.badgeCount != null && item.badgeCount! > 0)
                 Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 8.w,
-                    vertical: 4.h,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                   decoration: BoxDecoration(
                     color: AppColors.error,
                     borderRadius: BorderRadius.circular(12.r),
@@ -386,11 +370,7 @@ class MoreMenuScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.logout_rounded,
-                  size: 20.sp,
-                  color: AppColors.error,
-                ),
+                Icon(Icons.logout_rounded, size: 20.sp, color: AppColors.error),
                 SizedBox(width: 10.w),
                 Text(
                   'Logout',
@@ -460,17 +440,13 @@ class MoreMenuScreen extends StatelessWidget {
           SizedBox(height: 4.h),
           Text(
             'Version 1.0.0',
-            style: AppTextStyle.bodySmall.copyWith(
-              color: AppColors.grey600,
-            ),
+            style: AppTextStyle.bodySmall.copyWith(color: AppColors.grey600),
           ),
           SizedBox(height: 8.h),
           Text(
             'Manage your catering business\nwith ease and efficiency.',
             textAlign: TextAlign.center,
-            style: AppTextStyle.caption.copyWith(
-              color: AppColors.grey500,
-            ),
+            style: AppTextStyle.caption.copyWith(color: AppColors.grey500),
           ),
         ],
       ),

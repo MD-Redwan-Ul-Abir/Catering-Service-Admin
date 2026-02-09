@@ -8,10 +8,10 @@ class BottomNavBar extends StatelessWidget {
   final Function(int) onTap;
 
   const BottomNavBar({
-    Key? key,
+    super.key,
     required this.currentIndex,
     required this.onTap,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -62,16 +62,10 @@ class BottomNavBar extends StatelessWidget {
               index: 2,
             ),
             _buildNavItem(
-              icon: Icons.chat_bubble_outline_rounded,
-              activeIcon: Icons.chat_bubble_rounded,
-              label: 'Chat',
-              index: 3,
-            ),
-            _buildNavItem(
               icon: Icons.grid_view_outlined,
               activeIcon: Icons.grid_view_rounded,
               label: 'More',
-              index: 4,
+              index: 3,
             ),
           ],
         ),

@@ -104,18 +104,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: CustomAppBar(
-        title: 'Messages',
-        actions: [
-          AppBarIconButton(
-            icon: Icons.edit_square,
-            onTap: () {
-              Get.snackbar('New Message', 'Start a new conversation',
-                  snackPosition: SnackPosition.BOTTOM);
-            },
-          ),
-        ],
-      ),
+      appBar: CustomAppBar(title: 'Messages'),
       body: Column(
         children: [
           SizedBox(height: 12.h),
@@ -269,8 +258,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                           child: Text(
                             conversation.name,
                             style: AppTextStyle.titleSmall.copyWith(
-                              fontWeight:
-                                  hasUnread ? FontWeight.w700 : FontWeight.w600,
+                              fontWeight: hasUnread
+                                  ? FontWeight.w700
+                                  : FontWeight.w600,
                               fontSize: 14.sp,
                               color: AppColors.textPrimary,
                             ),
@@ -285,8 +275,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                                 ? AppColors.primary
                                 : AppColors.grey400,
                             fontSize: 11.sp,
-                            fontWeight:
-                                hasUnread ? FontWeight.w600 : FontWeight.w400,
+                            fontWeight: hasUnread
+                                ? FontWeight.w600
+                                : FontWeight.w400,
                           ),
                         ),
                       ],
@@ -303,8 +294,9 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                                   ? AppColors.grey700
                                   : AppColors.grey500,
                               fontSize: 12.sp,
-                              fontWeight:
-                                  hasUnread ? FontWeight.w500 : FontWeight.w400,
+                              fontWeight: hasUnread
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

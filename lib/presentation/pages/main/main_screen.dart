@@ -23,8 +23,6 @@ class _MainScreenState extends State<MainScreen> {
     MenuListScreen(),
     // Orders Management Screen
     OrdersScreen(),
-    // Chat/Messages Screen
-    ConversationsScreen(),
     // More Menu Screen
     MoreMenuScreen(),
   ];

@@ -53,14 +53,86 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   // Mock order data
   final _orders = [
-    {'id': '1024', 'customer': 'Sarah Johnson', 'items': '3 items', 'amount': 75.00, 'status': 0, 'time': '2:30 PM', 'meal': 'Lunch', 'payment': 'Paid'},
-    {'id': '1023', 'customer': 'Mike Chen', 'items': '1 item', 'amount': 25.00, 'status': 1, 'time': '2:15 PM', 'meal': 'Snacks', 'payment': 'COD'},
-    {'id': '1022', 'customer': 'Emily Davis', 'items': '5 items', 'amount': 125.00, 'status': 2, 'time': '1:50 PM', 'meal': 'Dinner', 'payment': 'Paid'},
-    {'id': '1021', 'customer': 'Alex Rivera', 'items': '2 items', 'amount': 50.00, 'status': 3, 'time': '1:30 PM', 'meal': 'Lunch', 'payment': 'COD'},
-    {'id': '1020', 'customer': 'Lisa Thompson', 'items': '4 items', 'amount': 100.00, 'status': 4, 'time': '12:45 PM', 'meal': 'Breakfast', 'payment': 'Paid'},
-    {'id': '1019', 'customer': 'David Wilson', 'items': '2 items', 'amount': 60.00, 'status': 5, 'time': '11:30 AM', 'meal': 'Lunch', 'payment': 'Paid'},
-    {'id': '1018', 'customer': 'Anna Brown', 'items': '1 item', 'amount': 35.00, 'status': 6, 'time': '10:00 AM', 'meal': 'Breakfast', 'payment': 'COD'},
-    {'id': '1017', 'customer': 'James Lee', 'items': '3 items', 'amount': 90.00, 'status': 0, 'time': '9:15 AM', 'meal': 'Dinner', 'payment': 'Paid'},
+    {
+      'id': '1024',
+      'customer': 'Sarah Johnson',
+      'items': '3 items',
+      'amount': 75.00,
+      'status': 0,
+      'time': '2:30 PM',
+      'meal': 'Lunch',
+      'payment': 'Paid',
+    },
+    {
+      'id': '1023',
+      'customer': 'Mike Chen',
+      'items': '1 item',
+      'amount': 25.00,
+      'status': 1,
+      'time': '2:15 PM',
+      'meal': 'Snacks',
+      'payment': 'COD',
+    },
+    {
+      'id': '1022',
+      'customer': 'Emily Davis',
+      'items': '5 items',
+      'amount': 125.00,
+      'status': 2,
+      'time': '1:50 PM',
+      'meal': 'Dinner',
+      'payment': 'Paid',
+    },
+    {
+      'id': '1021',
+      'customer': 'Alex Rivera',
+      'items': '2 items',
+      'amount': 50.00,
+      'status': 3,
+      'time': '1:30 PM',
+      'meal': 'Lunch',
+      'payment': 'COD',
+    },
+    {
+      'id': '1020',
+      'customer': 'Lisa Thompson',
+      'items': '4 items',
+      'amount': 100.00,
+      'status': 4,
+      'time': '12:45 PM',
+      'meal': 'Breakfast',
+      'payment': 'Paid',
+    },
+    {
+      'id': '1019',
+      'customer': 'David Wilson',
+      'items': '2 items',
+      'amount': 60.00,
+      'status': 5,
+      'time': '11:30 AM',
+      'meal': 'Lunch',
+      'payment': 'Paid',
+    },
+    {
+      'id': '1018',
+      'customer': 'Anna Brown',
+      'items': '1 item',
+      'amount': 35.00,
+      'status': 6,
+      'time': '10:00 AM',
+      'meal': 'Breakfast',
+      'payment': 'COD',
+    },
+    {
+      'id': '1017',
+      'customer': 'James Lee',
+      'items': '3 items',
+      'amount': 90.00,
+      'status': 0,
+      'time': '9:15 AM',
+      'meal': 'Dinner',
+      'payment': 'Paid',
+    },
   ];
 
   @override
@@ -89,19 +161,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   PreferredSizeWidget _buildAppBar() {
-    return CustomAppBar(
-      title: 'Orders',
-      subtitle: '8 orders today',
-      actions: [
-        AppBarIconButton(
-          icon: Icons.tune_rounded,
-          onTap: () {
-            Get.snackbar('Filter', 'Advanced filters coming soon',
-                snackPosition: SnackPosition.BOTTOM);
-          },
-        ),
-      ],
-    );
+    return CustomAppBar(title: 'Orders', subtitle: '8 orders today');
   }
 
   Widget _buildSummaryRow() {
@@ -197,7 +257,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     _statuses[index],
                     style: AppTextStyle.labelSmall.copyWith(
                       color: isSelected ? AppColors.white : AppColors.grey700,
-                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.w500,
                       fontSize: 12.sp,
                     ),
                   ),
@@ -260,11 +322,17 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   Row(
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.grey50,
                           borderRadius: BorderRadius.circular(6.r),
-                          border: Border.all(color: AppColors.grey200, width: 1),
+                          border: Border.all(
+                            color: AppColors.grey200,
+                            width: 1,
+                          ),
                         ),
                         child: Text(
                           '#${order['id']}',
@@ -286,7 +354,10 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     ],
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 5.h,
+                    ),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20.r),
@@ -351,8 +422,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         SizedBox(height: 3.h),
                         Row(
                           children: [
-                            Icon(Icons.restaurant_outlined,
-                                size: 12.sp, color: AppColors.grey400),
+                            Icon(
+                              Icons.restaurant_outlined,
+                              size: 12.sp,
+                              color: AppColors.grey400,
+                            ),
                             SizedBox(width: 4.w),
                             Text(
                               '${order['items']} · ${order['meal']}',
@@ -384,7 +458,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                           vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
-                          color: isPaid ? AppColors.successSoft : AppColors.warningSoft,
+                          color: isPaid
+                              ? AppColors.successSoft
+                              : AppColors.warningSoft,
                           borderRadius: BorderRadius.circular(4.r),
                         ),
                         child: Text(
@@ -392,7 +468,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
                           style: AppTextStyle.labelSmall.copyWith(
                             fontSize: 9.sp,
                             fontWeight: FontWeight.w600,
-                            color: isPaid ? AppColors.success : AppColors.warning,
+                            color: isPaid
+                                ? AppColors.success
+                                : AppColors.warning,
                           ),
                         ),
                       ),

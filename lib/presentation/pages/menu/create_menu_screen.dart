@@ -80,15 +80,6 @@ class _CreateMenuScreenState extends State<CreateMenuScreen> {
                     _buildPricingCard(),
                     SizedBox(height: 24.h),
 
-                    // Ingredients Section
-                    _buildSectionHeader(
-                      'Ingredients & Allergens',
-                      Icons.restaurant_rounded,
-                    ),
-                    SizedBox(height: 14.h),
-                    _buildIngredientsCard(),
-                    SizedBox(height: 24.h),
-
                     // Availability Section
                     _buildAvailabilityCard(),
                     SizedBox(height: 32.h),

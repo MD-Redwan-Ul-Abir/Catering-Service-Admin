@@ -169,28 +169,6 @@ class OrderDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: IconButton(
-                  icon: Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    color: AppColors.primary,
-                    size: 18.sp,
-                  ),
-                  onPressed: () {
-                    Get.snackbar(
-                      'Chat',
-                      'Opening chat with customer',
-                      snackPosition: SnackPosition.BOTTOM,
-                    );
-                  },
-                  constraints: BoxConstraints(minWidth: 36.w, minHeight: 36.h),
-                  padding: EdgeInsets.zero,
-                ),
-              ),
             ],
           ),
           SizedBox(height: 14.h),
