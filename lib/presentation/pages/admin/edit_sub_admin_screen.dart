@@ -3,6 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_text_field.dart';
+import '../../widgets/custom_button.dart';
 
 class EditSubAdminScreen extends StatefulWidget {
   const EditSubAdminScreen({super.key});
@@ -46,35 +49,15 @@ class _EditSubAdminScreenState extends State<EditSubAdminScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_rounded,
-            color: AppColors.textPrimary,
-            size: 20.sp,
-          ),
-          onPressed: () => Get.back(),
-        ),
-        title: Text(
-          'Edit Sub Admin',
-          style: AppTextStyle.titleLarge.copyWith(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
+      appBar: CustomAppBar(
+        title: 'Edit Sub Admin',
+        showBackButton: true,
+        onBackPressed: () => Get.back(),
         actions: [
-          TextButton(
-            onPressed: () => _showDeleteDialog(),
-            child: Text(
-              'Delete',
-              style: AppTextStyle.bodyMedium.copyWith(
-                color: AppColors.error,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          AppBarTextButton(
+            text: 'Delete',
+            onTap: () => _showDeleteDialog(),
+            color: AppColors.error,
           ),
         ],
       ),
@@ -103,7 +86,10 @@ class _EditSubAdminScreenState extends State<EditSubAdminScreen> {
                     ),
                   ),
                   SizedBox(height: 8.h),
-                  TextButton(
+                  CustomButton.text(
+                    text: 'Change Photo',
+                    size: ButtonSize.small,
+                    fullWidth: false,
                     onPressed: () {
                       Get.snackbar(
                         'Change Photo',
@@ -111,13 +97,6 @@ class _EditSubAdminScreenState extends State<EditSubAdminScreen> {
                         snackPosition: SnackPosition.BOTTOM,
                       );
                     },
-                    child: Text(
-                      'Change Photo',
-                      style: AppTextStyle.bodySmall.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -145,23 +124,9 @@ class _EditSubAdminScreenState extends State<EditSubAdminScreen> {
             // Save button
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: ElevatedButton(
+              child: CustomButton.filled(
+                text: 'Save Changes',
                 onPressed: _handleSave,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.white,
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  minimumSize: Size(double.infinity, 50.h),
-                ),
-                child: Text(
-                  'Save Changes',
-                  style: AppTextStyle.buttonLarge.copyWith(
-                    fontSize: 16.sp,
-                  ),
-                ),
               ),
             ),
             SizedBox(height: 100.h),
@@ -290,51 +255,11 @@ class _EditSubAdminScreenState extends State<EditSubAdminScreen> {
     required IconData icon,
     bool enabled = true,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyle.labelSmall.copyWith(
-            color: AppColors.grey600,
-            fontWeight: FontWeight.w600,
-            fontSize: 12.sp,
-          ),
-        ),
-        SizedBox(height: 6.h),
-        TextField(
-          controller: controller,
-          enabled: enabled,
-          style: AppTextStyle.bodyMedium.copyWith(
-            color: enabled ? AppColors.textPrimary : AppColors.grey500,
-          ),
-          decoration: InputDecoration(
-            prefixIcon: Icon(icon, color: AppColors.grey500, size: 20.sp),
-            filled: true,
-            fillColor: enabled ? AppColors.white : AppColors.grey50,
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 14.w,
-              vertical: 12.h,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide(color: AppColors.grey200),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide(color: AppColors.grey200),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide(color: AppColors.primary, width: 2),
-            ),
-            disabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10.r),
-              borderSide: BorderSide(color: AppColors.grey200),
-            ),
-          ),
-        ),
-      ],
+    return CustomTextField(
+      label: label,
+      controller: controller,
+      prefixIcon: icon,
+      enabled: enabled,
     );
   }
 

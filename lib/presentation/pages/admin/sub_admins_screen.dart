@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_text_field.dart';
 
 class SubAdminsScreen extends StatelessWidget {
   const SubAdminsScreen({super.key});
@@ -11,16 +13,15 @@ class SubAdminsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: Text('Sub Admins', style: AppTextStyle.appBarTitle.copyWith(fontSize: 18.sp)),
+      appBar: CustomAppBar(
+        title: 'Sub Admins',
+        style: AppBarStyle.primary,
         centerTitle: true,
         actions: [
-          IconButton(
-            icon: Icon(Icons.add, color: AppColors.onPrimary),
-            onPressed: () {
-              Get.toNamed(AppRoutes.CREATE_SUB_ADMIN);
-            },
+          AppBarIconButton(
+            icon: Icons.add,
+            onTap: () => Get.toNamed(AppRoutes.CREATE_SUB_ADMIN),
+            style: AppBarStyle.primary,
           ),
         ],
       ),
@@ -29,24 +30,9 @@ class SubAdminsScreen extends StatelessWidget {
         child: Column(
           children: [
             // Search bar
-            TextField(
-              decoration: InputDecoration(
-                hintText: 'Search sub admins...',
-                hintStyle: AppTextStyle.bodyMedium.copyWith(color: AppColors.onSurfaceVariant),
-                prefixIcon: Icon(Icons.search, color: AppColors.onSurfaceVariant),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.r),
-                  borderSide: BorderSide(color: AppColors.onSurfaceVariant),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.r),
-                  borderSide: BorderSide(color: AppColors.onSurfaceVariant),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.r),
-                  borderSide: BorderSide(color: AppColors.primary, width: 2),
-                ),
-              ),
+            CustomTextField(
+              type: TextFieldType.search,
+              hintText: 'Search sub admins...',
             ),
             SizedBox(height: 20.h),
             

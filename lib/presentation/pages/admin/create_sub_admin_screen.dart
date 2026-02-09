@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_text_field.dart';
+import '../../widgets/custom_button.dart';
 
 class CreateSubAdminScreen extends StatelessWidget {
   const CreateSubAdminScreen({super.key});
@@ -8,8 +11,9 @@ class CreateSubAdminScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Create Sub Admin', style: TextStyle(fontSize: 18.sp)),
+      appBar: CustomAppBar(
+        title: 'Create Sub Admin',
+        showBackButton: true,
         centerTitle: true,
       ),
       body: Padding(
@@ -41,44 +45,27 @@ class CreateSubAdminScreen extends StatelessWidget {
               SizedBox(height: 20.h),
               
               // Form fields
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Full Name',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
+              CustomTextField(
+                label: 'Full Name',
+                type: TextFieldType.name,
               ),
               SizedBox(height: 15.h),
-              
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Email',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
+
+              CustomTextField(
+                label: 'Email',
+                type: TextFieldType.email,
               ),
               SizedBox(height: 15.h),
-              
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Phone Number',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
+
+              CustomTextField(
+                label: 'Phone Number',
+                type: TextFieldType.phone,
               ),
               SizedBox(height: 15.h),
-              
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
+
+              CustomTextField(
+                label: 'Password',
+                type: TextFieldType.password,
               ),
               SizedBox(height: 30.h),
               
@@ -125,21 +112,12 @@ class CreateSubAdminScreen extends StatelessWidget {
               
               SizedBox(height: 30.h),
               
-              ElevatedButton(
+              CustomButton.filled(
+                text: 'Create Sub Admin',
                 onPressed: () {
                   Get.snackbar('Success', 'Sub admin created successfully');
                   Get.back();
                 },
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-                child: Text(
-                  'Create Sub Admin',
-                  style: TextStyle(fontSize: 16.sp),
-                ),
               ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_app_bar.dart';
 
 class OrderDetailsScreen extends StatelessWidget {
   const OrderDetailsScreen({super.key});
@@ -13,36 +14,10 @@ class OrderDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_rounded,
-              color: AppColors.textPrimary, size: 20.sp),
-          onPressed: () => Get.back(),
-        ),
-        title: Text(
-          'Order #${orderId + 1001}',
-          style: AppTextStyle.titleLarge.copyWith(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        actions: [
-          Container(
-            margin: EdgeInsets.only(right: 16.w),
-            decoration: BoxDecoration(
-              color: AppColors.grey50,
-              borderRadius: BorderRadius.circular(10.r),
-            ),
-            child: IconButton(
-              icon: Icon(Icons.more_vert_rounded,
-                  color: AppColors.grey700, size: 22.sp),
-              onPressed: () {},
-            ),
-          ),
-        ],
+      appBar: CustomAppBar(
+        title: 'Order #${orderId + 1001}',
+        showBackButton: true,
+        onBackPressed: () => Get.back(),
       ),
       body: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -51,8 +26,6 @@ class OrderDetailsScreen extends StatelessWidget {
           children: [
             SizedBox(height: 8.h),
             _buildStatusHeader(),
-            SizedBox(height: 20.h),
-            _buildStatusTimeline(),
             SizedBox(height: 20.h),
             _buildCustomerCard(),
             SizedBox(height: 16.h),
@@ -93,8 +66,11 @@ class OrderDetailsScreen extends StatelessWidget {
               color: AppColors.pending.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12.r),
             ),
-            child: Icon(Icons.schedule_rounded,
-                size: 24.sp, color: AppColors.pending),
+            child: Icon(
+              Icons.schedule_rounded,
+              size: 24.sp,
+              color: AppColors.pending,
+            ),
           ),
           SizedBox(width: 14.w),
           Expanded(
@@ -141,99 +117,6 @@ class OrderDetailsScreen extends StatelessWidget {
   }
 
   // ─── Status Timeline ───
-
-  Widget _buildStatusTimeline() {
-    final steps = [
-      _TimelineStep('Order Placed', '2:30 PM', true),
-      _TimelineStep('Confirmed', '', false),
-      _TimelineStep('Preparing', '', false),
-      _TimelineStep('Out for Delivery', '', false),
-      _TimelineStep('Delivered', '', false),
-    ];
-
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20.w),
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14.r),
-        border: Border.all(color: AppColors.grey200, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Order Progress',
-            style: AppTextStyle.titleSmall.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 14.sp,
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Row(
-            children: steps.asMap().entries.map((entry) {
-              final i = entry.key;
-              final step = entry.value;
-              final isLast = i == steps.length - 1;
-
-              return Expanded(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 24.w,
-                            height: 24.h,
-                            decoration: BoxDecoration(
-                              color: step.completed
-                                  ? AppColors.primary
-                                  : AppColors.grey200,
-                              shape: BoxShape.circle,
-                            ),
-                            child: step.completed
-                                ? Icon(Icons.check_rounded,
-                                    size: 14.sp, color: AppColors.white)
-                                : null,
-                          ),
-                          SizedBox(height: 6.h),
-                          Text(
-                            step.label,
-                            style: AppTextStyle.caption.copyWith(
-                              fontSize: 8.sp,
-                              fontWeight: step.completed
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: step.completed
-                                  ? AppColors.textPrimary
-                                  : AppColors.grey400,
-                            ),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (!isLast)
-                      Expanded(
-                        child: Container(
-                          height: 2.h,
-                          margin: EdgeInsets.only(bottom: 20.h),
-                          color: step.completed
-                              ? AppColors.primary
-                              : AppColors.grey200,
-                        ),
-                      ),
-                  ],
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
 
   // ─── Customer Card ───
 
@@ -292,16 +175,19 @@ class OrderDetailsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: IconButton(
-                  icon: Icon(Icons.chat_bubble_outline_rounded,
-                      color: AppColors.primary, size: 18.sp),
-                  onPressed: () {
-                    Get.snackbar('Chat', 'Opening chat with customer',
-                        snackPosition: SnackPosition.BOTTOM);
-                  },
-                  constraints: BoxConstraints(
-                    minWidth: 36.w,
-                    minHeight: 36.h,
+                  icon: Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    color: AppColors.primary,
+                    size: 18.sp,
                   ),
+                  onPressed: () {
+                    Get.snackbar(
+                      'Chat',
+                      'Opening chat with customer',
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
+                  },
+                  constraints: BoxConstraints(minWidth: 36.w, minHeight: 36.h),
                   padding: EdgeInsets.zero,
                 ),
               ),
@@ -312,7 +198,10 @@ class OrderDetailsScreen extends StatelessWidget {
           SizedBox(height: 14.h),
           _buildInfoItem(Icons.phone_outlined, '+1 234 567 8900'),
           SizedBox(height: 10.h),
-          _buildInfoItem(Icons.location_on_outlined, '123 Main St, City, Country'),
+          _buildInfoItem(
+            Icons.location_on_outlined,
+            '123 Main St, City, Country',
+          ),
         ],
       ),
     );
@@ -357,8 +246,7 @@ class OrderDetailsScreen extends StatelessWidget {
 
           return Column(
             children: [
-              if (i > 0)
-                Divider(height: 1, color: AppColors.grey100),
+              if (i > 0) Divider(height: 1, color: AppColors.grey100),
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.h),
                 child: Row(
@@ -493,13 +381,22 @@ class OrderDetailsScreen extends StatelessWidget {
       child: Column(
         children: [
           _buildDeliveryRow(
-              Icons.calendar_today_outlined, 'Date', 'Today, Feb 09'),
+            Icons.calendar_today_outlined,
+            'Date',
+            'Today, Feb 09',
+          ),
           SizedBox(height: 12.h),
           _buildDeliveryRow(
-              Icons.access_time_rounded, 'Time', 'As soon as possible'),
+            Icons.access_time_rounded,
+            'Time',
+            'As soon as possible',
+          ),
           SizedBox(height: 12.h),
           _buildDeliveryRow(
-              Icons.note_outlined, 'Instructions', 'Ring doorbell twice'),
+            Icons.note_outlined,
+            'Instructions',
+            'Ring doorbell twice',
+          ),
         ],
       ),
     );
@@ -566,8 +463,11 @@ class OrderDetailsScreen extends StatelessWidget {
               color: AppColors.primary,
               isFilled: true,
               onTap: () {
-                Get.snackbar('Upload', 'Upload delivery proof',
-                    snackPosition: SnackPosition.BOTTOM);
+                Get.snackbar(
+                  'Upload',
+                  'Upload delivery proof',
+                  snackPosition: SnackPosition.BOTTOM,
+                );
               },
             ),
           ),
@@ -598,9 +498,11 @@ class OrderDetailsScreen extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon,
-                  size: 18.sp,
-                  color: isFilled ? AppColors.white : color),
+              Icon(
+                icon,
+                size: 18.sp,
+                color: isFilled ? AppColors.white : color,
+              ),
               SizedBox(width: 8.w),
               Text(
                 label,
@@ -659,12 +561,24 @@ class OrderDetailsScreen extends StatelessWidget {
 
   void _showStatusChangeDialog() {
     final options = [
-      _StatusChoice('Confirmed', Icons.check_circle_outline_rounded, AppColors.confirmed),
+      _StatusChoice(
+        'Confirmed',
+        Icons.check_circle_outline_rounded,
+        AppColors.confirmed,
+      ),
       _StatusChoice('Preparing', Icons.restaurant_rounded, AppColors.preparing),
-      _StatusChoice('Out for Delivery', Icons.delivery_dining_rounded, AppColors.outForDelivery),
+      _StatusChoice(
+        'Out for Delivery',
+        Icons.delivery_dining_rounded,
+        AppColors.outForDelivery,
+      ),
       _StatusChoice('Delivered', Icons.task_alt_rounded, AppColors.delivered),
       _StatusChoice('Cancelled', Icons.cancel_outlined, AppColors.cancelled),
-      _StatusChoice('Returned', Icons.assignment_return_outlined, AppColors.returned),
+      _StatusChoice(
+        'Returned',
+        Icons.assignment_return_outlined,
+        AppColors.returned,
+      ),
     ];
 
     Get.bottomSheet(
@@ -695,63 +609,80 @@ class OrderDetailsScreen extends StatelessWidget {
               ),
             ),
             SizedBox(height: 20.h),
-            ...options.map((opt) => Padding(
-              padding: EdgeInsets.only(bottom: 8.h),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: () {
-                    Get.back();
-                    Get.snackbar(
-                      'Status Updated',
-                      'Order marked as ${opt.label}',
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: opt.color,
-                      colorText: AppColors.white,
-                    );
-                  },
-                  borderRadius: BorderRadius.circular(12.r),
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 16.w, vertical: 14.h),
-                    decoration: BoxDecoration(
-                      color: opt.color.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(
-                        color: opt.color.withValues(alpha: 0.2),
-                        width: 1,
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: options
+                    .map(
+                      (opt) => Padding(
+                        padding: EdgeInsets.only(bottom: 8.h),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              Get.back();
+                              Get.snackbar(
+                                'Status Updated',
+                                'Order marked as ${opt.label}',
+                                snackPosition: SnackPosition.BOTTOM,
+                                backgroundColor: opt.color,
+                                colorText: AppColors.white,
+                              );
+                            },
+                            borderRadius: BorderRadius.circular(12.r),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16.w,
+                                vertical: 14.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: opt.color.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(12.r),
+                                border: Border.all(
+                                  color: opt.color.withValues(alpha: 0.2),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 36.w,
+                                    height: 36.h,
+                                    decoration: BoxDecoration(
+                                      color: opt.color.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                    child: Icon(
+                                      opt.icon,
+                                      size: 18.sp,
+                                      color: opt.color,
+                                    ),
+                                  ),
+                                  SizedBox(width: 14.w),
+                                  Text(
+                                    opt.label,
+                                    style: AppTextStyle.titleSmall.copyWith(
+                                      color: opt.color,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14.sp,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  Icon(
+                                    Icons.arrow_forward_ios_rounded,
+                                    size: 14.sp,
+                                    color: opt.color,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 36.w,
-                          height: 36.h,
-                          decoration: BoxDecoration(
-                            color: opt.color.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          child: Icon(opt.icon,
-                              size: 18.sp, color: opt.color),
-                        ),
-                        SizedBox(width: 14.w),
-                        Text(
-                          opt.label,
-                          style: AppTextStyle.titleSmall.copyWith(
-                            color: opt.color,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                        const Spacer(),
-                        Icon(Icons.arrow_forward_ios_rounded,
-                            size: 14.sp, color: opt.color),
-                      ],
-                    ),
-                  ),
-                ),
+                    )
+                    .toList(),
               ),
-            )),
+            ),
           ],
         ),
       ),

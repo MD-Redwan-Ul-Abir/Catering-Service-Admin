@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_button.dart';
 
 class MyProfileScreen extends StatelessWidget {
   const MyProfileScreen({super.key});
@@ -11,198 +13,307 @@ class MyProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: Text('My Profile', style: AppTextStyle.appBarTitle.copyWith(fontSize: 18.sp)),
-        centerTitle: true,
-      ),
-      body: Padding(
-        padding: EdgeInsets.all(16.w),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Profile picture
-              GestureDetector(
-                onTap: () {
-                  Get.snackbar('Change Photo', 'Select a new profile photo');
-                },
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    Container(
-                      width: 120.w,
-                      height: 120.h,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryContainer,
-                        borderRadius: BorderRadius.circular(60.r),
-                        image: DecorationImage(
-                          image: AssetImage('assets/images/placeholder.png'),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.person,
-                        size: 60.sp,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    Container(
-                      width: 35.w,
-                      height: 35.h,
-                      decoration: BoxDecoration(
-                        color: Colors.blue,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.edit,
-                        color: Colors.white,
-                        size: 18.sp,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 20.h),
-              
-              // Profile info
-              Card(
-                elevation: 2,
-                child: Padding(
-                  padding: EdgeInsets.all(16.w),
-                  child: Column(
-                    children: [
-                      _ProfileField(
-                        label: 'Full Name',
-                        value: 'John Admin',
-                        icon: Icons.person,
-                      ),
-                      Divider(height: 20.h),
-                      _ProfileField(
-                        label: 'Email',
-                        value: 'admin@example.com',
-                        icon: Icons.email,
-                      ),
-                      Divider(height: 20.h),
-                      _ProfileField(
-                        label: 'Phone',
-                        value: '+1 234 567 8900',
-                        icon: Icons.phone,
-                      ),
-                      Divider(height: 20.h),
-                      _ProfileField(
-                        label: 'Address',
-                        value: '123 Admin Street, City, Country',
-                        icon: Icons.location_on,
-                      ),
-                      Divider(height: 20.h),
-                      _ProfileField(
-                        label: 'Date of Birth',
-                        value: 'Jan 1, 1990',
-                        icon: Icons.cake,
-                      ),
-                      Divider(height: 20.h),
-                      _ProfileField(
-                        label: 'Emergency Contact',
-                        value: '+1 987 654 3210',
-                        icon: Icons.contact_phone,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 20.h),
-              
-              // Action buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Get.toNamed(AppRoutes.CHANGE_PASSWORD);
-                      },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: AppColors.primary),
-                        foregroundColor: AppColors.primary,
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                      ),
-                      child: Text(
-                        'Change Password',
-                        style: AppTextStyle.button,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 10.w),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Get.snackbar('Edit Profile', 'Edit profile functionality');
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: AppColors.onPrimary,
-                        padding: EdgeInsets.symmetric(vertical: 16.h),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                      ),
-                      child: Text(
-                        'Edit Profile',
-                        style: AppTextStyle.button,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+      backgroundColor: AppColors.backgroundSecondary,
+      appBar: CustomAppBar(
+        title: 'My Profile',
+        showBackButton: true,
+        actions: [
+          AppBarIconButton(
+            icon: Icons.edit_outlined,
+            onTap: () {
+              Get.snackbar('Edit Profile', 'Edit profile functionality',
+                  snackPosition: SnackPosition.BOTTOM);
+            },
           ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Column(
+          children: [
+            SizedBox(height: 8.h),
+            _buildProfileHeader(),
+            SizedBox(height: 20.h),
+            _buildSection(
+              title: 'Personal Information',
+              items: [
+                _ProfileItem(
+                  icon: Icons.person_outline_rounded,
+                  label: 'Full Name',
+                  value: 'John Admin',
+                  color: AppColors.primary,
+                ),
+                _ProfileItem(
+                  icon: Icons.email_outlined,
+                  label: 'Email',
+                  value: 'admin@example.com',
+                  color: AppColors.accent,
+                ),
+                _ProfileItem(
+                  icon: Icons.phone_outlined,
+                  label: 'Phone',
+                  value: '+1 234 567 8900',
+                  color: AppColors.info,
+                ),
+                _ProfileItem(
+                  icon: Icons.cake_outlined,
+                  label: 'Date of Birth',
+                  value: 'Jan 1, 1990',
+                  color: AppColors.secondary,
+                ),
+              ],
+            ),
+            SizedBox(height: 16.h),
+            _buildSection(
+              title: 'Address',
+              items: [
+                _ProfileItem(
+                  icon: Icons.location_on_outlined,
+                  label: 'Address',
+                  value: '123 Admin Street, City, Country',
+                  color: AppColors.preparing,
+                ),
+              ],
+            ),
+            SizedBox(height: 16.h),
+            _buildSection(
+              title: 'Emergency Contact',
+              items: [
+                _ProfileItem(
+                  icon: Icons.contact_phone_outlined,
+                  label: 'Emergency Contact',
+                  value: '+1 987 654 3210',
+                  color: AppColors.error,
+                ),
+              ],
+            ),
+            SizedBox(height: 24.h),
+            _buildActions(),
+            SizedBox(height: 100.h),
+          ],
         ),
       ),
     );
   }
-}
 
-class _ProfileField extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
+  Widget _buildProfileHeader() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.all(24.w),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.grey100, width: 1),
+      ),
+      child: Column(
+        children: [
+          // Avatar
+          GestureDetector(
+            onTap: () {
+              Get.snackbar('Change Photo', 'Select a new profile photo',
+                  snackPosition: SnackPosition.BOTTOM);
+            },
+            child: Stack(
+              children: [
+                Container(
+                  width: 88.w,
+                  height: 88.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      'JA',
+                      style: AppTextStyle.headlineMedium.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 28.sp,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 30.w,
+                    height: 30.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.white, width: 2.5),
+                    ),
+                    child: Icon(
+                      Icons.camera_alt_rounded,
+                      size: 14.sp,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Text(
+            'John Admin',
+            style: AppTextStyle.titleLarge.copyWith(
+              fontWeight: FontWeight.w700,
+              fontSize: 20.sp,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            'admin@example.com',
+            style: AppTextStyle.bodySmall.copyWith(
+              color: AppColors.grey500,
+              fontSize: 13.sp,
+            ),
+          ),
+          SizedBox(height: 10.h),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.3),
+                width: 1,
+              ),
+            ),
+            child: Text(
+              'Super Admin',
+              style: AppTextStyle.labelSmall.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w600,
+                fontSize: 11.sp,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-  const _ProfileField({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
+  Widget _buildSection({
+    required String title,
+    required List<_ProfileItem> items,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: Text(
+            title,
+            style: AppTextStyle.labelMedium.copyWith(
+              color: AppColors.grey600,
+              fontWeight: FontWeight.w600,
+              fontSize: 12.sp,
+              letterSpacing: 0.5,
+            ),
+          ),
+        ),
+        SizedBox(height: 8.h),
+        Container(
+          margin: EdgeInsets.symmetric(horizontal: 20.w),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(12.r),
+            border: Border.all(color: AppColors.grey100, width: 1),
+          ),
+          child: Column(
+            children: items.asMap().entries.map((entry) {
+              final index = entry.key;
+              final item = entry.value;
+              return Column(
+                children: [
+                  if (index > 0)
+                    Divider(height: 1, color: AppColors.grey100, indent: 56.w),
+                  _buildInfoTile(item),
+                ],
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildInfoTile(_ProfileItem item) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.onSurfaceVariant, size: 20.sp),
-          SizedBox(width: 15.w),
+          Container(
+            width: 36.w,
+            height: 36.w,
+            decoration: BoxDecoration(
+              color: item.color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: Icon(
+              item.icon,
+              size: 18.sp,
+              color: item.color,
+            ),
+          ),
+          SizedBox(width: 14.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  label,
-                  style: AppTextStyle.bodySmall.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                  item.label,
+                  style: AppTextStyle.caption.copyWith(
+                    color: AppColors.grey500,
+                    fontSize: 11.sp,
                   ),
                 ),
+                SizedBox(height: 2.h),
                 Text(
-                  value,
-                  style: AppTextStyle.titleMedium,
+                  item.value,
+                  style: AppTextStyle.titleSmall.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14.sp,
+                  ),
                 ),
               ],
             ),
           ),
-          Icon(Icons.arrow_forward_ios, size: 16.sp, color: AppColors.onSurfaceVariant),
         ],
       ),
     );
   }
+
+  Widget _buildActions() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: ButtonGroup(
+        primaryText: 'Edit Profile',
+        secondaryText: 'Change Password',
+        onPrimaryPressed: () {
+          Get.snackbar('Edit Profile', 'Edit profile functionality',
+              snackPosition: SnackPosition.BOTTOM);
+        },
+        onSecondaryPressed: () {
+          Get.toNamed(AppRoutes.CHANGE_PASSWORD);
+        },
+      ),
+    );
+  }
+}
+
+class _ProfileItem {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  const _ProfileItem({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 }

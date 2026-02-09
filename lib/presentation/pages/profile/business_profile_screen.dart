@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_button.dart';
 
 class BusinessProfileScreen extends StatelessWidget {
   const BusinessProfileScreen({super.key});
@@ -8,8 +10,9 @@ class BusinessProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Business Profile', style: TextStyle(fontSize: 18.sp)),
+      appBar: CustomAppBar(
+        title: 'Business Profile',
+        showBackButton: true,
         centerTitle: true,
       ),
       body: Padding(
@@ -203,20 +206,11 @@ class BusinessProfileScreen extends StatelessWidget {
               SizedBox(height: 20.h),
               
               // Action button
-              ElevatedButton(
+              CustomButton.filled(
+                text: 'Edit Business Profile',
                 onPressed: () {
                   Get.snackbar('Edit Business Profile', 'Edit business profile functionality');
                 },
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-                child: Text(
-                  'Edit Business Profile',
-                  style: TextStyle(fontSize: 16.sp),
-                ),
               ),
             ],
           ),

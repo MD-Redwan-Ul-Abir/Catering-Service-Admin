@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_app_bar.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -11,41 +12,20 @@ class NotificationsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_rounded,
-            color: AppColors.textPrimary,
-            size: 20.sp,
-          ),
-          onPressed: () => Get.back(),
-        ),
-        title: Text(
-          'Notifications',
-          style: AppTextStyle.titleLarge.copyWith(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
+      appBar: CustomAppBar(
+        title: 'Notifications',
+        showBackButton: true,
+        onBackPressed: () => Get.back(),
         actions: [
-          TextButton(
-            onPressed: () {
+          AppBarTextButton(
+            text: 'Mark all read',
+            onTap: () {
               Get.snackbar(
                 'Marked All Read',
                 'All notifications marked as read',
                 snackPosition: SnackPosition.BOTTOM,
               );
             },
-            child: Text(
-              'Mark all read',
-              style: AppTextStyle.bodySmall.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
           ),
         ],
       ),

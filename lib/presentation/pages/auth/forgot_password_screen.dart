@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../widgets/custom_button.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
 
@@ -118,32 +119,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           ),
           SizedBox(height: 32.h),
 
-          SizedBox(
-            width: double.infinity,
-            height: 52.h,
-            child: ElevatedButton(
-              onPressed: () {
-                if (_formKey.currentState!.validate()) {
-                  setState(() => _isSubmitted = true);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-              ),
-              child: Text(
-                'Send Reset Link',
-                style: AppTextStyle.labelLarge.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16.sp,
-                ),
-              ),
-            ),
+          CustomButton.filled(
+            text: 'Send Reset Link',
+            size: ButtonSize.large,
+            onPressed: () {
+              if (_formKey.currentState!.validate()) {
+                setState(() => _isSubmitted = true);
+              }
+            },
           ),
           SizedBox(height: 24.h),
 
@@ -260,62 +243,28 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
         SizedBox(height: 32.h),
 
-        SizedBox(
-          width: double.infinity,
-          height: 52.h,
-          child: OutlinedButton(
-            onPressed: () {
-              Get.snackbar(
-                'Email Resent',
-                'A new reset link has been sent to your email',
-                backgroundColor: AppColors.success,
-                colorText: AppColors.white,
-                snackPosition: SnackPosition.BOTTOM,
-                margin: EdgeInsets.all(16.w),
-                borderRadius: 10.r,
-                duration: Duration(seconds: 2),
-              );
-            },
-            style: OutlinedButton.styleFrom(
-              side: BorderSide(color: AppColors.grey200, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-            ),
-            child: Text(
-              'Resend Email',
-              style: AppTextStyle.labelLarge.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
-                fontSize: 15.sp,
-              ),
-            ),
-          ),
+        CustomButton.outline(
+          text: 'Resend Email',
+          size: ButtonSize.large,
+          onPressed: () {
+            Get.snackbar(
+              'Email Resent',
+              'A new reset link has been sent to your email',
+              backgroundColor: AppColors.success,
+              colorText: AppColors.white,
+              snackPosition: SnackPosition.BOTTOM,
+              margin: EdgeInsets.all(16.w),
+              borderRadius: 10.r,
+              duration: Duration(seconds: 2),
+            );
+          },
         ),
         SizedBox(height: 16.h),
 
-        SizedBox(
-          width: double.infinity,
-          height: 52.h,
-          child: ElevatedButton(
-            onPressed: () => Get.back(),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
-              ),
-            ),
-            child: Text(
-              'Back to Sign In',
-              style: AppTextStyle.labelLarge.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.w600,
-                fontSize: 15.sp,
-              ),
-            ),
-          ),
+        CustomButton.filled(
+          text: 'Back to Sign In',
+          size: ButtonSize.large,
+          onPressed: () => Get.back(),
         ),
         SizedBox(height: 40.h),
       ],

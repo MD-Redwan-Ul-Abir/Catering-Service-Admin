@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_text_field.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -87,45 +89,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: AppColors.white,
-      elevation: 0,
-      toolbarHeight: 60.h,
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Orders',
-            style: AppTextStyle.titleLarge.copyWith(
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          SizedBox(height: 2.h),
-          Text(
-            '8 orders today',
-            style: AppTextStyle.bodySmall.copyWith(
-              color: AppColors.grey600,
-              fontSize: 12.sp,
-            ),
-          ),
-        ],
-      ),
+    return CustomAppBar(
+      title: 'Orders',
+      subtitle: '8 orders today',
       actions: [
-        Container(
-          margin: EdgeInsets.only(right: 16.w),
-          decoration: BoxDecoration(
-            color: AppColors.grey50,
-            borderRadius: BorderRadius.circular(10.r),
-          ),
-          child: IconButton(
-            icon: Icon(Icons.tune_rounded, color: AppColors.grey700, size: 22.sp),
-            onPressed: () {
-              Get.snackbar('Filter', 'Advanced filters coming soon',
-                  snackPosition: SnackPosition.BOTTOM);
-            },
-          ),
+        AppBarIconButton(
+          icon: Icons.tune_rounded,
+          onTap: () {
+            Get.snackbar('Filter', 'Advanced filters coming soon',
+                snackPosition: SnackPosition.BOTTOM);
+          },
         ),
       ],
     );
@@ -238,34 +211,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   Widget _buildSearchBar() {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 20.w),
-      padding: EdgeInsets.symmetric(horizontal: 14.w),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.grey200, width: 1),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.search_rounded, color: AppColors.grey400, size: 20.sp),
-          SizedBox(width: 10.w),
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              style: AppTextStyle.bodyMedium.copyWith(fontSize: 14.sp),
-              decoration: InputDecoration(
-                hintText: 'Search by name or order ID...',
-                hintStyle: AppTextStyle.bodyMedium.copyWith(
-                  color: AppColors.grey400,
-                  fontSize: 14.sp,
-                ),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 12.h),
-              ),
-            ),
-          ),
-        ],
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: CustomTextField(
+        type: TextFieldType.search,
+        controller: _searchController,
+        hintText: 'Search by name or order ID...',
       ),
     );
   }

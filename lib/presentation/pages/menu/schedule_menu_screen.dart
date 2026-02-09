@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:table_calendar/table_calendar.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_text_field.dart';
+import '../../widgets/custom_button.dart';
 
 class ScheduleMenuScreen extends StatelessWidget {
   const ScheduleMenuScreen({super.key});
@@ -9,8 +12,9 @@ class ScheduleMenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Schedule Menu', style: TextStyle(fontSize: 18.sp)),
+      appBar: CustomAppBar(
+        title: 'Schedule Menu',
+        showBackButton: true,
         centerTitle: true,
       ),
       body: Padding(
@@ -60,11 +64,13 @@ class ScheduleMenuScreen extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  ElevatedButton(
+                  CustomButton.outline(
+                    text: 'Change',
+                    size: ButtonSize.small,
+                    fullWidth: false,
                     onPressed: () {
                       // Open date picker
                     },
-                    child: Text('Change'),
                   ),
                 ],
               ),
@@ -143,33 +149,19 @@ class ScheduleMenuScreen extends StatelessWidget {
             SizedBox(height: 20.h),
             
             // Quantity input
-            TextField(
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: 'Available Quantity',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-              ),
+            CustomTextField(
+              label: 'Available Quantity',
+              type: TextFieldType.number,
               controller: TextEditingController(text: '50'),
             ),
             SizedBox(height: 20.h),
             
             // Action button
-            ElevatedButton(
+            CustomButton.filled(
+              text: 'Schedule Menu',
               onPressed: () {
                 Get.snackbar('Scheduled', 'Menu scheduled successfully');
               },
-              style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 16.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-              ),
-              child: Text(
-                'Schedule Menu',
-                style: TextStyle(fontSize: 16.sp),
-              ),
             ),
           ],
         ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import '../../widgets/custom_app_bar.dart';
+import '../../widgets/custom_text_field.dart';
+import '../../widgets/custom_button.dart';
 
 class ChangePasswordScreen extends StatelessWidget {
   const ChangePasswordScreen({super.key});
@@ -8,8 +11,9 @@ class ChangePasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Change Password', style: TextStyle(fontSize: 18.sp)),
+      appBar: CustomAppBar(
+        title: 'Change Password',
+        showBackButton: true,
         centerTitle: true,
       ),
       body: Padding(
@@ -45,58 +49,31 @@ class ChangePasswordScreen extends StatelessWidget {
               SizedBox(height: 30.h),
               
               // Form fields
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: 'Current Password',
-                  prefixIcon: Icon(Icons.lock),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
+              CustomTextField(
+                label: 'Current Password',
+                type: TextFieldType.password,
               ),
               SizedBox(height: 20.h),
-              
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: 'New Password',
-                  prefixIcon: Icon(Icons.lock_outline),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
+
+              CustomTextField(
+                label: 'New Password',
+                type: TextFieldType.password,
               ),
               SizedBox(height: 20.h),
-              
-              TextField(
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: 'Confirm New Password',
-                  prefixIcon: Icon(Icons.lock_outline),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
+
+              CustomTextField(
+                label: 'Confirm New Password',
+                type: TextFieldType.password,
               ),
               SizedBox(height: 40.h),
               
               // Action button
-              ElevatedButton(
+              CustomButton.filled(
+                text: 'Change Password',
                 onPressed: () {
                   Get.snackbar('Password Changed', 'Your password has been updated successfully');
                   Get.back();
                 },
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                ),
-                child: Text(
-                  'Change Password',
-                  style: TextStyle(fontSize: 16.sp),
-                ),
               ),
             ],
           ),

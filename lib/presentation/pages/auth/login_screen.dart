@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../widgets/custom_button.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
 
@@ -217,32 +218,14 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildLoginButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 52.h,
-      child: ElevatedButton(
-        onPressed: () {
-          if (_formKey.currentState!.validate()) {
-            Get.offAllNamed(AppRoutes.MAIN);
-          }
-        },
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-        ),
-        child: Text(
-          'Sign In',
-          style: AppTextStyle.labelLarge.copyWith(
-            color: AppColors.white,
-            fontWeight: FontWeight.w600,
-            fontSize: 16.sp,
-          ),
-        ),
-      ),
+    return CustomButton.filled(
+      text: 'Sign In',
+      size: ButtonSize.large,
+      onPressed: () {
+        if (_formKey.currentState!.validate()) {
+          Get.offAllNamed(AppRoutes.MAIN);
+        }
+      },
     );
   }
 

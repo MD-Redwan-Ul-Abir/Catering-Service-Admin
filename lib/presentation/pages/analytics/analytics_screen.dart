@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_app_bar.dart';
 
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
@@ -12,33 +13,14 @@ class AnalyticsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundSecondary,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_rounded,
-            color: AppColors.textPrimary,
-            size: 20.sp,
-          ),
-          onPressed: () => Get.back(),
-        ),
-        title: Text(
-          'Analytics & Reports',
-          style: AppTextStyle.titleLarge.copyWith(
-            fontSize: 20.sp,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          ),
-        ),
+      appBar: CustomAppBar(
+        title: 'Analytics & Reports',
+        showBackButton: true,
+        onBackPressed: () => Get.back(),
         actions: [
-          IconButton(
-            icon: Icon(
-              Icons.file_download_outlined,
-              color: AppColors.grey700,
-              size: 22.sp,
-            ),
-            onPressed: () {
+          AppBarIconButton(
+            icon: Icons.file_download_outlined,
+            onTap: () {
               Get.snackbar(
                 'Export Report',
                 'Report export coming soon',
