@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_switch.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/custom_text_field.dart';
 import '../../widgets/custom_button.dart';
@@ -205,10 +206,9 @@ class _EditSubAdminScreenState extends State<EditSubAdminScreen> {
               ],
             ),
           ),
-          Switch.adaptive(
+          CustomSwitch(
             value: _isActive,
             onChanged: (v) => setState(() => _isActive = v),
-            activeColor: AppColors.primary,
           ),
         ],
       ),

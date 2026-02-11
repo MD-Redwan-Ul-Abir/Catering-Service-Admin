@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../routes/app_routes.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/global_search.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -137,7 +138,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     color: iconColor,
                     size: 22.sp,
                   ),
-                  onPressed: () {},
+                  onPressed: () => showGlobalSearch(context),
                 ),
               ),
               Stack(

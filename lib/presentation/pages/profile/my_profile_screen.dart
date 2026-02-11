@@ -20,10 +20,7 @@ class MyProfileScreen extends StatelessWidget {
         actions: [
           AppBarIconButton(
             icon: Icons.edit_outlined,
-            onTap: () {
-              Get.snackbar('Edit Profile', 'Edit profile functionality',
-                  snackPosition: SnackPosition.BOTTOM);
-            },
+            onTap: () => Get.toNamed(AppRoutes.EDIT_PROFILE),
           ),
         ],
       ),
@@ -99,99 +96,234 @@ class MyProfileScreen extends StatelessWidget {
   Widget _buildProfileHeader() {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: 20.w),
-      padding: EdgeInsets.all(24.w),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.grey100, width: 1),
+        borderRadius: BorderRadius.circular(20.r),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary,
+            AppColors.primaryDark,
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.3),
+            blurRadius: 16,
+            offset: Offset(0, 6),
+          ),
+        ],
       ),
-      child: Column(
+      child: Stack(
         children: [
-          // Avatar
-          GestureDetector(
-            onTap: () {
-              Get.snackbar('Change Photo', 'Select a new profile photo',
-                  snackPosition: SnackPosition.BOTTOM);
-            },
-            child: Stack(
+          // Background pattern circles
+          Positioned(
+            top: -20.h,
+            right: -20.w,
+            child: Container(
+              width: 100.w,
+              height: 100.h,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.white.withOpacity(0.06),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -30.h,
+            left: -15.w,
+            child: Container(
+              width: 80.w,
+              height: 80.h,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.white.withOpacity(0.04),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 20.h,
+            left: 40.w,
+            child: Container(
+              width: 40.w,
+              height: 40.h,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.white.withOpacity(0.03),
+              ),
+            ),
+          ),
+          // Content
+          Padding(
+            padding: EdgeInsets.fromLTRB(24.w, 28.h, 24.w, 24.h),
+            child: Column(
               children: [
+                // Avatar
                 Container(
-                  width: 88.w,
-                  height: 88.w,
+                  padding: EdgeInsets.all(3.w),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.white.withOpacity(0.4),
+                      width: 2.5,
+                    ),
                   ),
-                  child: Center(
-                    child: Text(
-                      'JA',
-                      style: AppTextStyle.headlineMedium.copyWith(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 28.sp,
+                  child: Container(
+                    width: 80.w,
+                    height: 80.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        'JA',
+                        style: AppTextStyle.headlineMedium.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 28.sp,
+                        ),
                       ),
                     ),
                   ),
                 ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                    width: 30.w,
-                    height: 30.w,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.white, width: 2.5),
+                SizedBox(height: 16.h),
+                // Name
+                Text(
+                  'John Admin',
+                  style: AppTextStyle.titleLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 20.sp,
+                    color: AppColors.white,
+                  ),
+                ),
+                SizedBox(height: 4.h),
+                // Email
+                Text(
+                  'admin@example.com',
+                  style: AppTextStyle.bodySmall.copyWith(
+                    color: AppColors.white.withOpacity(0.7),
+                    fontSize: 13.sp,
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                // Role badge
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 6.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(20.r),
+                    border: Border.all(
+                      color: AppColors.white.withOpacity(0.25),
+                      width: 1,
                     ),
-                    child: Icon(
-                      Icons.camera_alt_rounded,
-                      size: 14.sp,
-                      color: AppColors.white,
-                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 14.sp,
+                        color: AppColors.white,
+                      ),
+                      SizedBox(width: 5.w),
+                      Text(
+                        'Super Admin',
+                        style: AppTextStyle.labelSmall.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11.sp,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 18.h),
+                // Quick stats row
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 12.h,
+                    horizontal: 8.w,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(14.r),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildProfileStat(
+                        value: '128',
+                        label: 'Orders',
+                        icon: Icons.receipt_long_rounded,
+                      ),
+                      _buildStatDivider(),
+                      _buildProfileStat(
+                        value: '24',
+                        label: 'Menus',
+                        icon: Icons.restaurant_menu_rounded,
+                      ),
+                      _buildStatDivider(),
+                      _buildProfileStat(
+                        value: '4.8',
+                        label: 'Rating',
+                        icon: Icons.star_rounded,
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 16.h),
-          Text(
-            'John Admin',
-            style: AppTextStyle.titleLarge.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 20.sp,
-            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileStat({
+    required String value,
+    required String label,
+    required IconData icon,
+  }) {
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            size: 16.sp,
+            color: AppColors.white.withOpacity(0.6),
           ),
           SizedBox(height: 4.h),
           Text(
-            'admin@example.com',
-            style: AppTextStyle.bodySmall.copyWith(
-              color: AppColors.grey500,
-              fontSize: 13.sp,
+            value,
+            style: AppTextStyle.titleMedium.copyWith(
+              fontSize: 18.sp,
+              fontWeight: FontWeight.w700,
+              color: AppColors.white,
             ),
           ),
-          SizedBox(height: 10.h),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 5.h),
-            decoration: BoxDecoration(
-              color: AppColors.primarySoft,
-              borderRadius: BorderRadius.circular(20.r),
-              border: Border.all(
-                color: AppColors.primary.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: Text(
-              'Super Admin',
-              style: AppTextStyle.labelSmall.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-                fontSize: 11.sp,
-              ),
+          SizedBox(height: 1.h),
+          Text(
+            label,
+            style: AppTextStyle.caption.copyWith(
+              fontSize: 10.sp,
+              color: AppColors.white.withOpacity(0.6),
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildStatDivider() {
+    return Container(
+      width: 1,
+      height: 32.h,
+      color: AppColors.white.withOpacity(0.15),
     );
   }
 
@@ -292,10 +424,7 @@ class MyProfileScreen extends StatelessWidget {
       child: ButtonGroup(
         primaryText: 'Edit Profile',
         secondaryText: 'Change Password',
-        onPrimaryPressed: () {
-          Get.snackbar('Edit Profile', 'Edit profile functionality',
-              snackPosition: SnackPosition.BOTTOM);
-        },
+        onPrimaryPressed: () => Get.toNamed(AppRoutes.EDIT_PROFILE),
         onSecondaryPressed: () {
           Get.toNamed(AppRoutes.CHANGE_PASSWORD);
         },

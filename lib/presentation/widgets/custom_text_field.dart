@@ -84,6 +84,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
   late FocusNode _focusNode;
   bool _ownsNode = false;
   bool _isFocused = false;
+  String? _validationError;
 
   _TypeConfig get _config => _TypeConfig.of(widget.type);
 
@@ -158,10 +159,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   Color get _borderColor {
     if (!widget.enabled) return AppColors.grey200;
-    if (widget.errorText != null) return AppColors.error;
+    if (_activeError != null) return AppColors.error;
     if (_isFocused) return AppColors.primary;
     return widget.borderColor ?? AppColors.grey200;
   }
+
+  String? get _activeError => widget.errorText ?? _validationError;
 
   bool get _showClearButton =>
       _isSearch &&
@@ -220,7 +223,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
             onChanged: widget.onChanged,
             onFieldSubmitted: widget.onSubmitted,
             onTap: widget.onTap,
-            validator: widget.validator,
+            validator: widget.validator != null
+                ? (value) {
+                    final error = widget.validator!(value);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (mounted && _validationError != error) {
+                        setState(() => _validationError = error);
+                      }
+                    });
+                    return error;
+                  }
+                : null,
             style: AppTextStyle.bodyMedium.copyWith(
               color: widget.enabled
                   ? AppColors.textPrimary
@@ -251,7 +264,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
             ),
           ),
         ),
-        if (widget.errorText != null) ...[
+        if (_activeError != null) ...[
           SizedBox(height: 6.h),
           Row(
             children: [
@@ -260,7 +273,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
               SizedBox(width: 4.w),
               Expanded(
                 child: Text(
-                  widget.errorText!,
+                  _activeError!,
                   style: AppTextStyle.caption.copyWith(
                     color: AppColors.error,
                     fontSize: 11.sp,

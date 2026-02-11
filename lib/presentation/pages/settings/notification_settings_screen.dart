@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/app_text_style.dart';
+import '../../widgets/custom_switch.dart';
 import '../../widgets/custom_app_bar.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
@@ -225,10 +226,9 @@ class _NotificationSettingsScreenState
               ],
             ),
           ),
-          Switch.adaptive(
+          CustomSwitch(
             value: _pushNotifications,
             onChanged: (v) => setState(() => _pushNotifications = v),
-            activeColor: AppColors.primary,
           ),
         ],
       ),
@@ -306,10 +306,9 @@ class _NotificationSettingsScreenState
                         ],
                       ),
                     ),
-                    Switch.adaptive(
+                    CustomSwitch(
                       value: _pushNotifications && item.value,
                       onChanged: _pushNotifications ? item.onChanged : null,
-                      activeColor: AppColors.primary,
                     ),
                   ],
                 ),

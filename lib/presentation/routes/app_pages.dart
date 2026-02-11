@@ -23,6 +23,7 @@ import '../pages/notifications/notifications_screen.dart';
 import '../pages/analytics/analytics_screen.dart';
 import '../pages/settings/notification_settings_screen.dart';
 import '../pages/admin/edit_sub_admin_screen.dart';
+import '../pages/profile/edit_profile_screen.dart';
 import 'app_routes.dart';
 
 /* Create all the routes for the application */
@@ -141,6 +142,11 @@ class AppPages {
     GetPage(
       name: AppRoutes.EDIT_SUB_ADMIN,
       page: () => const EditSubAdminScreen(),
+      binding: CounterBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.EDIT_PROFILE,
+      page: () => const EditProfileScreen(),
       binding: CounterBinding(),
     ),
   ];

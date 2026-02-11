@@ -26,4 +26,5 @@ abstract class AppRoutes {
   static const ANALYTICS = '/analytics';
   static const NOTIFICATION_SETTINGS = '/notification-settings';
   static const EDIT_SUB_ADMIN = '/edit-sub-admin';
+  static const EDIT_PROFILE = '/edit-profile';
 }

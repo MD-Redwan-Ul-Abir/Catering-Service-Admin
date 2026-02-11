@@ -200,11 +200,6 @@ class MoreMenuScreen extends StatelessWidget {
               ],
             ),
           ),
-          Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: 16.sp,
-            color: AppColors.grey400,
-          ),
         ],
       ),
     );
